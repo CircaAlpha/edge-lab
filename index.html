@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quant research lab teaching honestly — clear, a little blunt, no hype.
+   IDEA: a lab poster / research notebook where every claim gets tested.
+   PICTURE: live overfitting experiment — 200 random strategies on pure noise, the "best" one goes live.
+   COLOUR+TYPE: oxford blue band, white panels, magenta for the result; Red Hat Display + Text.
+   LAYOUT: blue lab band with the experiment, then sections: learn, lab tools, hype vs reality, quiz. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0e1530,#e8ecf7);--mute:light-dark(#566083,#9ba6c7);--line:light-dark(#dde2ee,#1f2c55);--panel:light-dark(#ffffff,#0d1938);--soft:light-dark(#f5f7fc,#0a1430);--blue:#0b1f4b;--blue2:light-dark(#1b3a8a,#7fa2ff);--mag:#e0115f;--magt:light-dark(#c40d52,#ff4f8e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800}h3{font-size:20px;font-weight:700}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:66ch;margin:10px 0 24px}.small{font-size:13px;color:var(--mute)}
+button,.btn{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}a{color:var(--blue2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero .lede{color:#c3cdee;margin-bottom:20px}
+.exp{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.exp .fig{min-height:360px;background:#0a1a40;border-radius:14px;border:1px solid #23397a}
+.side{display:flex;flex-direction:column;gap:14px}
+.kpi{background:#0a1a40;border:1px solid #23397a;border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(30px,4vw,42px)/1 "Red Hat Display",sans-serif}
+.kpi span{color:#c3cdee;font-size:14px}.kpi.hot b{color:#ff4f8e}
+.hero label{font-size:14px;color:#c3cdee;display:block}
+.hero input[type=range]{width:100%;accent-color:var(--mag);height:44px}
+.hero button{background:var(--mag);border-color:var(--mag);color:#fff}
+.verdict{font-size:15px;color:#e6ebfb}
+@media(max-width:820px){.exp{grid-template-columns:minmax(0,1fr)}.exp .fig{min-height:280px}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+@media(min-width:821px){.kpis{display:flex;flex-direction:column;gap:14px}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Edge Lab: quant trading without the hype</h1>
+  <p class="lede">The first lesson, live. We generate a fake market of pure random noise, test hundreds of strategies on it, and send the best-looking backtest "live". Watch what happens after the line.</p>
+  <div class="exp">
+    <div class="fig" id="ofig"><svg id="osvg" role="img" aria-label="Equity curves of tested strategies; best backtest highlighted"></svg></div>
+    <div class="side">
+      <div class="kpis">
+        <div class="kpi"><span>Best backtest Sharpe</span><b id="kIs">–</b></div>
+        <div class="kpi hot"><span>Same strategy, live</span><b id="kOos">–</b></div>
+      </div>
+      <div><label for="nStrat">Strategies tested: <b id="nLab">200</b></label>
+      <input id="nStrat" type="range" min="1" max="500" value="200"></div>
+      <button id="rerun">Run the experiment again</button>
+      <p class="verdict" id="tally">The market here has zero edge by design, so any "winner" is luck.</p>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.nav{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);align-items:center;flex-wrap:nowrap}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px}
+.prog{flex:none;margin-left:auto;font-size:13px;color:var(--mute);padding-left:12px;white-space:nowrap}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+</style>
+<nav class="nav scroll" aria-label="Sections">
+  <a href="#course">Course</a><a href="#freelab">Free lab</a><a href="#tradelab">Trade lab</a><a href="#learn">Learn</a><a href="#playbook">Playbook</a><a href="#scorecard">Scorecard</a><a href="#ideas">Idea library</a><a href="#lab">Challenge sim</a><a href="#reality">Hype vs reality</a><a href="#quiz">Quiz</a>
+  <span class="prog" id="prog">0/7 lessons · playbook 0% · quiz 0/9</span>
+</nav>
+
+<style>
+#course{border-bottom:1px solid var(--line)}
+.src{border-left:4px solid var(--blue2);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 14px;margin:6px 0 12px}
+.src .h{font-size:13px;font-weight:700;color:var(--blue2);display:block;margin-bottom:4px}
+.hw{border:1.5px dashed var(--blue2);border-radius:10px;padding:12px 14px;margin:12px 0}
+.hw b:first-child{color:var(--blue2)}
+.cr .body h4{font:700 16px "Red Hat Display";margin:16px 0 6px}
+.honest{font-size:14px;color:var(--mute);max-width:70ch;margin:-10px 0 22px}
+.tree{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
+.tree select,.tl select,.tl input[type=number]{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.feat{list-style:none;padding:0;margin:0;display:grid;gap:8px}.feat li{background:var(--soft);border-radius:10px;padding:10px 12px}.feat code{font-weight:700;color:var(--blue2)}
+.flab{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
+.flab .row{grid-template-columns:12em minmax(0,1fr) 9em}
+.bar i.neg{background:var(--mag)}
+@media(max-width:600px){.flab .row{grid-template-columns:minmax(0,1fr) 7.5em}.flab .row .bar{grid-column:1/-1;order:3}}
+</style>
+<section class="band" id="course"><div class="wrap">
+  <h2>Course: The Quant Process, with QuantPad</h2>
+  <p class="lede">Seven modules following DeltaTrend Trading's videos, in order. Each module has a summary of the episode, a deep dive, a prompt you can paste into QuantPad, and the homework.</p>
+  <p class="honest">How this was built: YouTube transcripts weren't reachable, so the "From the channel" boxes paraphrase each episode's published description, chapter list and a third-party summary. The deep dives expand those topics with standard quant methods. Watch each episode for his exact walkthrough. Note that the creator also built QuantPad, so the series doubles as an introduction to his product. QuantPad is a paid plan; the <a href="#freelab">Free lab</a> below does the same workflow for $0, and every prompt here also works in a free AI chat paired with the free notebook.</p>
+  <div class="lessons">
+
+  <details class="les cr" data-k="c0"><summary><span class="num">0</span><h3>Why you must build your own edge</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/watch?v=fIEwVmJJ06s">"Build Your Own Trading Strategy"</a></span>
+      Opens with the story of pairs trading at Morgan Stanley in the late 1980s: hugely profitable while almost nobody else could run it, then gone within a few years as people left, the idea spread and capital crowded in. Every trade by an edge-holder nudges prices toward fair value, so mispricings shrink until the strategy stops paying. Edges that look real in naive tests often vanish after slippage and costs; for well-known trades the real barrier is latency, which high-frequency firms win. The video cites research estimates that some apparent edges are statistical bias and that publication cuts returns further, and points to a 2025 court case where a developer who took his firm's strategy code was caught, as evidence that real edges are guarded legally. Its rule: if a strategy is public or for sale, treat it as a sales tool. Retail traders start at "step two" (copying someone); step one is engineering your own features, finding relationships others miss, and staying quiet.</div>
+    <h4>Deep dive</h4>
+    <p>Combine this with lesson 3 below: published stock anomalies lost more than half their returns after publication. A strategy taught to a huge audience on liquid futures has no hiding place: if it works, faster players take it; if it doesn't, it was never an edge. Building your own doesn't guarantee an edge, but it's the only route where an edge can exist and stay yours.</p>
+    <div class="hw"><b>Homework:</b> list every strategy you currently use or want to learn. Next to each, write where it came from. Anything public goes on the "to test, not to trust" list.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c1"><summary><span class="num">1</span><h3>How trading is actually done</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/watch?v=M3-0LfZMsz4">The Quant Process 01</a></span>
+      Chapters: the broken model, trading as a publishing business, why retail starts backwards, why he started posting, why the series exists, why he built QuantPad. The argument: most trading "education" is a publishing business that sells certainty (strategies, signals, stock picks), and starting from a ready-made strategy sets traders up to fail. The series aims to give retail traders the institutional research workflow instead: statistically test ideas, turn them into executable rules, and validate them with risk analysis. QuantPad is pitched as the tool for that workflow, not as a signal service or indicator library.</div>
+    <h4>The institutional pipeline</h4>
+    <ol><li><b>Data:</b> get clean historical data for your market.</li><li><b>Preprocessing:</b> fix gaps, sessions, contract rolls, time zones.</li><li><b>Feature engineering:</b> turn raw prices into measurable descriptions (module 2).</li><li><b>Event definition:</b> decide <i>when</i> to look (module 3).</li><li><b>Context and outcomes:</b> measure what happens next, and under which conditions (module 4).</li><li><b>Testing and validation:</b> the Playbook phases 4 to 6.</li><li><b>Deployment and risk:</b> sizing, monitoring, kill rules.</li></ol>
+    <h4>Set up QuantPad</h4>
+    <p>QuantPad (quantpad.ai) combines historical market data with an AI agent ("Quant Copilot") that writes and runs research code from plain-language requests. It lists 16 years of futures bars, trades and quotes across 40+ markets, 8 years of US stock bars and 13 years of equity-options bars, with sources including CME, Nasdaq, NYSE and Cboe. It can also connect to Claude and other AI apps as a connector. One competitor's review puts the plan at about $170/month and says stock bars aren't adjusted for splits and dividends, so check pricing and data handling yourself.</p>
+    <div class="codehead"><b>QuantPad prompt: project setup</b><button class="cp" data-t="q1">Copy</button></div>
+<pre id="q1">Create a research project for NQ (Nasdaq-100 E-mini) futures, 5-minute bars,
+regular trading hours only, back-adjusted continuous contract, 2018 to today.
+Split the data: 2018-2022 is IN-SAMPLE, 2023-today is OUT-OF-SAMPLE.
+Never use out-of-sample data in any analysis until I explicitly ask.
+Show me a data-quality report: missing bars, roll dates, session gaps.</pre>
+    <div class="hw"><b>Homework:</b> pick one market and one bar size you'll research for the whole course. Write down why (liquidity, your hours, costs).</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c2"><summary><span class="num">2</span><h3>Turning data into meaning: feature engineering</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/watch?v=TEVRiSNxs50">The Quant Process 02</a></span>
+      Feature engineering means transforming raw financial data into features with predictive value for some outcome. The episode covers categories of features, common ways to transform time series into features, and argues that "discretion can't be coded" is wrong: discretionary trading is feature engineering and multi-dimensional pattern recognition done in your head, which machines can do faster. Exercise: sketch a visual pattern you've never quantified, then use the episode's logic tree to try different ways of turning it into a number until it matches your original idea.</div>
+    <h4>Feature categories</h4>
+    <div class="chips"><span>Trend / direction</span><span>Momentum / extension</span><span>Volatility / range</span><span>Location vs. levels</span><span>Candle shape</span><span>Volume / order flow</span><span>Time / calendar</span><span>Cross-market</span></div>
+    <h4>The transformation ladder</h4>
+    <p>Raw value → <b>change</b> (return, difference) → <b>normalise</b> (divide by ATR or volatility, z-score) → <b>rank</b> (percentile vs. its own history) → optionally <b>bucket</b> (low/mid/high). Normalising matters: a 20-point move means something different in a calm and a wild market.</p>
+    <h4>Logic tree: from a pattern you "see" to numbers</h4>
+    <div class="tree"><label for="pat" class="small">Pick something you'd spot on a chart</label><select id="pat"></select><div id="patOut"></div></div>
+    <div class="codehead"><b>QuantPad prompt: build and inspect features</b><button class="cp" data-t="q2">Copy</button></div>
+<pre id="q2">On the in-sample data only, compute these features on every bar:
+1) trend: 20-bar linear-regression slope divided by ATR(14)
+2) compression: 10-bar high-low range divided by the 100-bar average range
+3) extension: (close - 20-bar mean) / 20-bar standard deviation
+Plot each feature's distribution, check for look-ahead (each value must use
+only data up to that bar's close), and show the rank correlation of each
+feature with the next 12-bar forward return.</pre>
+    <div class="hw"><b>Homework (from the episode):</b> sketch one pattern you trade by eye. Write three different numeric versions of it using the logic tree, and keep the one that best matches what you actually see.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c3"><summary><span class="num">3</span><h3>Stop sampling every candle: event-defining features</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/watch?v=Zu4sL5u-WyU">The Quant Process 03</a></span>
+      This episode is about event-defining features: rules that decide which moments are worth studying, instead of treating every candle as a sample. The homework is to create three event-defining features that the next episodes use to build contextual features and outcome measurements.</div>
+    <h4>Why every-candle sampling fails</h4>
+    <ul><li><b>Dilution:</b> most bars are noise. A real effect that occurs after 2% of bars disappears when averaged over all of them.</li><li><b>Overlap:</b> forward returns from neighbouring bars share most of their future, so 10,000 samples are really far fewer independent ones, and your statistics look stronger than they are.</li><li><b>It's not how you trade:</b> you act at specific moments. Your research should sample the same moments.</li></ul>
+    <h4>Good event definitions</h4>
+    <ul><li>A bar whose return exceeds ±2 rolling standard deviations (a shock).</li><li>Price breaks the opening range, the prior day's high/low, or the overnight high/low.</li><li>Volatility jumps: ATR(5) rises above 1.5× ATR(50).</li><li>A cumulative move since the last event exceeds a threshold (the CUSUM filter, from López de Prado's work).</li><li>A volume or order-flow burst: volume above 3× its time-of-day average.</li></ul>
+    <p>Rules: define events using only past data, make them frequent enough (hundreds in-sample), and write them down before looking at outcomes.</p>
+    <p>See it work in the <a href="#flab">Feature lab</a> below.</p>
+    <div class="codehead"><b>QuantPad prompt: event study</b><button class="cp" data-t="q3">Copy</button></div>
+<pre id="q3">Define an event: a 5-minute bar whose return is below -2x the rolling
+20-bar standard deviation of returns (computed from prior bars only).
+In-sample only: count the events, then compare the average forward
+1-, 6- and 12-bar returns at events vs. at all bars, with t-statistics.
+Use non-overlapping samples (skip events within 12 bars of the previous one).</pre>
+    <div class="hw"><b>Homework (from the episode):</b> write three event-defining features for your market. For each: the exact rule, how often it fires in-sample, and why something interesting might happen after it.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c4"><summary><span class="num">4</span><h3>Why the same setup wins and loses: context</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/@deltatrendtrading">The Quant Process Ep. 4</a></span>
+      "Why the Same Setup Wins and Loses: Contextualizing Features." It continues from module 3: once you have events, contextual features describe the conditions around each one, and outcome measurements record what happened next.</div>
+    <h4>Context features</h4>
+    <p>Measured at the event, using only past data: volatility regime (ATR percentile), trend state (slope sign and strength), time of day, distance to key levels in ATR, relative volume, day of week, what correlated markets are doing.</p>
+    <h4>Outcome measurements</h4>
+    <ul><li><b>Forward returns</b> at several horizons (1, 6, 12, 48 bars).</li><li><b>MFE / MAE:</b> the best and worst excursion before the horizon. These tell you where stops and targets could sit.</li><li><b>Triple-barrier label:</b> did price hit a profit barrier, a loss barrier, or neither within N bars?</li></ul>
+    <h4>Conditional analysis</h4>
+    <p>Split events by each context feature (e.g. quintiles) and compare outcomes per bucket. An event that averages zero overall can be strongly positive in one regime and negative in another. That's the "same setup wins and loses" effect, and filtering by context is often where an edge appears. Beware: the more splits you try, the more you overfit. Use few, pre-chosen buckets, require 30+ events per bucket, and confirm out-of-sample.</p>
+    <div class="codehead"><b>QuantPad prompt: contextual breakdown</b><button class="cp" data-t="q4">Copy</button></div>
+<pre id="q4">For each event from my event study, add context features measured at the
+event bar (past data only): ATR(14) percentile over 100 bars, minutes since
+the RTH open, 50-bar slope sign, distance to prior-day high and low in ATR.
+Add outcomes: forward 12-bar return, MFE and MAE over 12 bars.
+Split outcomes by quintile of each context feature; show a table and chart.
+Flag any bucket with fewer than 30 events. In-sample only.
+Then export the event list as CSV: time, forward return, each context value.</pre>
+    <div class="hw"><b>Homework:</b> for your three events, pick two context features each. Run the breakdown, and write one sentence per event on which context helps and which hurts. Paste the export into the <a href="#tradelab">Trade lab</a>.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c5"><summary><span class="num">5</span><h3>Prop accounts as a structured product</h3></summary><div class="body">
+    <div class="src"><span class="h">From the channel · short-form videos and research</span>
+      He argues a prop-firm account has a convex payoff: your loss is capped at the fees, while payouts are open-ended. Modelled end to end as a structured product, with Monte Carlo simulation to find the best "risk geometry" (how much to risk per trade, given the rules), he says it's possible to have positive expected value net of challenge and activation fees. One of his videos claims a specific engineered strategy has a 93% pass rate on the Topstep $50K challenge.</div>
+    <h4>Reality check</h4>
+    <ul><li>The 93% figure is his claim about his own model; it isn't independently verified.</li><li>Topstep's own disclosure says 16.8% of Combines started in 2025 were passed, while 51.8% of individuals passed at least once (many bought several attempts).</li><li>With a fixed $2,000 loss limit and a $3,000 target, a trader with zero edge reaches the target first about 40% of the time (2,000 ÷ 5,000), before costs. Trailing drawdowns and costs push that lower.</li><li>The convexity idea is sound maths: fees are your maximum loss per attempt. But passing isn't the payoff; payouts are, and funded-stage rules (consistency, trailing limits) cut into them.</li></ul>
+    <p>Test this yourself with the <a href="#lab">Challenge simulator</a>, and with your own trades in the <a href="#tradelab">Trade lab</a>.</p>
+    <div class="codehead"><b>QuantPad prompt: challenge Monte Carlo</b><button class="cp" data-t="q5">Copy</button></div>
+<pre id="q5">Using my strategy's in-sample trade P&L distribution (per 1 contract),
+Monte Carlo 10,000 attempts at a challenge with a $3,000 profit target and a
+$2,000 end-of-day trailing max loss. Vary contracts per trade from 1 to 5.
+For each size report: pass probability, median days to pass, expected
+number of attempts per pass, and expected value net of a $49 monthly fee
+and $149 activation fee. Plot pass probability vs. size.</pre>
+    <div class="hw"><b>Homework:</b> run the simulation for zero edge first. That's your baseline: any "strategy" must beat it by a clear margin.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+
+  <details class="les cr" data-k="c6"><summary><span class="num">6</span><h3>From research to rules: validate and bring it here</h3></summary><div class="body">
+    <p>Once a context-filtered event looks promising, turn it into explicit rules and validate it, following <a href="#playbook">Playbook</a> phases 4 to 6.</p>
+    <ol><li><b>Rules:</b> entry = event + context filter; exit = time stop or barriers chosen from the MFE/MAE study.</li><li><b>Backtest</b> in-sample with realistic costs and next-bar fills.</li><li><b>Robustness:</b> nearby thresholds, doubled costs, sub-periods.</li><li><b>Export the trade list</b> and analyse it in the <a href="#tradelab">Trade lab</a>: equity curve, context breakdown, prop-challenge odds.</li><li><b>Score it</b> with the <a href="#scorecard">Strategy scorecard</a>, counting every variant you tried.</li><li><b>Open the out-of-sample period once.</b></li></ol>
+    <div class="codehead"><b>QuantPad prompt: rules, backtest, export</b><button class="cp" data-t="q6">Copy</button></div>
+<pre id="q6">Turn this into a strategy: enter long at the next bar's open after my event
+when ATR percentile is below 50; exit after 12 bars or at a stop of 1.5x ATR.
+Include $4.50 round-trip commission per contract and 1 tick slippage each way.
+Backtest in-sample only. Report Sharpe, max drawdown, number of trades,
+win rate, profit factor. Show a heatmap for ATR filter 30-70 and exit 6-24 bars.
+Export the trade list as CSV with columns: Date/Time, Profit USD,
+ATR percentile, Minutes since open.</pre>
+    <div class="hw"><b>Homework:</b> log the strategy in your research journal with the number of variants you tested before running the out-of-sample test.</div>
+    <label class="mark"><input type="checkbox"> Mark module done</label>
+  </div></details>
+  </div>
+
+  <div class="flab" id="flab">
+    <h3>Feature lab: events and context, live</h3>
+    <p class="small">A synthetic market with a hidden rule: after a sharp drop, price tends to bounce in calm markets but keeps falling in wild ones. Average 5-bar forward return, with t-stat and sample size.</p>
+    <div class="rows" id="flRows"></div>
+    <button id="flNew">New random market</button>
+    <p class="small" id="flMsg" style="margin-top:10px"></p>
+  </div>
+</div></section>
+
+<style>
+#freelab{border-bottom:1px solid var(--line)}
+.cmpt td:first-child{font-weight:700}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start;margin-top:24px}
+.rl textarea{width:100%;min-height:110px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:10px}
+.rl select,.rl input[type=number]{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
+.rl label.f{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
+.rl .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.rl .run{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vault{border:2px dashed var(--mag);border-radius:12px;padding:14px;margin-top:16px}
+.vault.open{border-style:solid;border-color:var(--blue2)}
+.banner{background:color-mix(in srgb,var(--mag) 12%,var(--panel));border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+#rlFig{min-height:200px}
+@media(max-width:820px){.rl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="freelab"><div class="wrap">
+  <h2>Free home lab: the QuantPad workflow for $0</h2>
+  <p class="lede">QuantPad bundles three things: data, an AI that writes research code, and a place to run it. You can get all three for free. The trade-off is less intraday history and some setup.</p>
+  <div class="tbl"><table class="stack cmpt"><thead><tr><th>Piece</th><th>QuantPad</th><th>Free version</th></tr></thead><tbody>
+    <tr><td>Data</td><td>Years of futures, stocks and options, including tick data</td><td>yfinance (free, unofficial): daily history for decades, 1-hour bars for ~2 years, 5-minute bars for ~60 days. Databento gives $125 of free credits for real CME futures history (card required). QuantConnect's free plan includes data and unlimited cloud backtests.</td></tr>
+    <tr><td>AI research assistant</td><td>Quant Copilot</td><td>Any AI chat (Claude, ChatGPT, Gemini) writing Python for you, using the course prompts</td></tr>
+    <tr><td>Where code runs</td><td>QuantPad's cloud</td><td>Google Colab (free, runs in a browser) or Python on your own computer</td></tr>
+    <tr><td>Analysis</td><td>Built-in widgets</td><td>The Research lab and Trade lab on this page, in your browser</td></tr>
+    <tr><td>Cost</td><td>Paid plan (a competitor puts it near $170/month)</td><td>$0, or optional data credits</td></tr>
+  </tbody></table></div>
+
+  <h3 style="margin-top:28px">Set it up in 10 minutes</h3>
+  <ol>
+    <li>Open <a href="https://colab.research.google.com">Google Colab</a> with a Google account and choose File → Upload notebook. Upload the <b>edge_lab_free.ipynb</b> file I sent you in the chat, or paste the script below into a cell.</li>
+    <li>In the settings cell, pick a market (e.g. <code>NQ=F</code> for Nasdaq futures, <code>SPY</code>, <code>EURUSD=X</code>) and bar size, then choose Runtime → Run all.</li>
+    <li>The notebook runs modules 2 to 6 of the course: features, events, context breakdown, backtest with costs, then the out-of-sample test once.</li>
+    <li>It downloads two files: <b>prices.csv</b> (upload it to the Research lab below) and <b>trades.csv</b> (upload it to the Trade lab).</li>
+    <li>For new ideas, paste a course prompt into a free AI chat and add: "Write it as Python for my Colab notebook, using only past data at each bar."</li>
+  </ol>
+  <details class="les" style="margin-top:12px"><summary><span class="num">py</span><h3>Full notebook script (copy into Colab)</h3></summary><div class="body" style="padding-left:18px">
+    <div class="codehead"><b>edge_lab_free.py</b><button class="cp" data-t="pyFull">Copy</button></div>
+    <pre id="pyFull"># %% [markdown]
+# # Edge Lab: free quant research notebook
+# A free, do-it-yourself version of the QuantPad workflow from DeltaTrend Trading's
+# "The Quant Process" series: data -&gt; features -&gt; events -&gt; context -&gt; backtest -&gt;
+# one-time out-of-sample test -&gt; export.
+#
+# **How to use (Google Colab):** set the SETTINGS cell, then Runtime -&gt; Run all.
+# At the end, two files download: `prices.csv` (for Edge Lab's Research lab) and
+# `trades.csv` (for Edge Lab's Trade lab).
+#
+# Educational only. Not financial advice.
+
+# %%
+# Install libraries (Colab already has pandas/numpy/matplotlib).
+import subprocess, sys
+try:
+    import yfinance  # noqa: F401
+except ImportError:
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "yfinance"], check=False)
+
+# %%
+# ============================ SETTINGS ============================
+DATA_SOURCE = "yfinance"   # "yfinance", "csv", "databento" or "synthetic" (offline demo)
+TICKER      = "NQ=F"       # Yahoo symbol: NQ=F, ES=F, SPY, QQQ, EURUSD=X, BTC-USD ...
+INTERVAL    = "1h"         # "1d" (decades), "1h" (~2 years), "5m" (~60 days)
+PERIOD      = "730d"       # "max" for daily, "730d" for 1h, "60d" for 5m
+CSV_PATH    = "my_prices.csv"  # used when DATA_SOURCE = "csv"
+
+# Event (module 3): "drop", "rise", "bo" (breakout above N-bar high), "bd", "vx" (range expansion)
+EVENT     = "drop"
+K         = 2.0     # size threshold in volatility units (drop/rise/vx)
+N         = 20      # lookback for breakout events
+HOLD      = 6       # bars held after entry (entry = next bar's open)
+DIRECTION = 1       # 1 = long after event, -1 = short
+
+# Context (module 4): "vol", "trend", "z", "comp", "hour", "wday"
+CONTEXT       = "vol"
+FILTER_BUCKET = None    # e.g. "Q1" to trade only the lowest-volatility quintile; None = no filter
+
+COST_PCT     = 0.02     # round-trip cost in % of price (spread + commission + slippage)
+POSITION_USD = 20000    # dollar size per trade, used for $ P&amp;L
+IN_SAMPLE    = 0.70     # first 70% of bars are in-sample
+OPEN_VAULT   = False    # set True ONCE, when you're done tweaking, to see out-of-sample
+# ===================================================================
+
+# %%
+import numpy as np, pandas as pd
+
+def load_yfinance(ticker, interval, period):
+    import yfinance as yf
+    df = yf.download(ticker, period=period, interval=interval, auto_adjust=True, progress=False)
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    if df.index.tz is not None:
+        df.index = df.index.tz_convert("America/New_York").tz_localize(None)
+    return df[["Open", "High", "Low", "Close", "Volume"]].dropna()
+
+def load_csv(path):
+    df = pd.read_csv(path)
+    df.columns = [c.strip().title() for c in df.columns]
+    tcol = next(c for c in df.columns if c.lower() in ("date", "datetime", "time", "timestamp"))
+    df.index = pd.to_datetime(df.pop(tcol))
+    if "Volume" not in df: df["Volume"] = np.nan
+    return df[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"])
+
+def load_databento(api_key, symbol="NQ.c.0", schema="ohlcv-1m",
+                   start="2024-01-01", end="2024-03-31", dataset="GLBX.MDP3"):
+    """Real CME futures history. New Databento accounts get $125 of free credits.
+    Checks the cost first and asks before downloading."""
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "databento"], check=False)
+    import databento as db
+    client = db.Historical(api_key)
+    kw = dict(dataset=dataset, symbols=[symbol], stype_in="continuous",
+              schema=schema, start=start, end=end)
+    cost = client.metadata.get_cost(**kw)
+    print(f"Estimated cost: ${cost:.2f}")
+    if input("Download? (y/n) ").strip().lower() != "y":
+        raise SystemExit("Cancelled.")
+    df = client.timeseries.get_range(**kw).to_df()
+    df.index = df.index.tz_convert("America/New_York").tz_localize(None)
+    df = df.rename(columns=str.title)
+    return df[["Open", "High", "Low", "Close", "Volume"]]
+
+def make_synthetic(days=120, per_day=78, seed=None):
+    """Fake 5-minute market with a hidden rule: after a sharp drop, price tends to
+    bounce in calm regimes and keep falling in volatile ones."""
+    rng = np.random.default_rng(seed)
+    n = days * per_day
+    hi = False; reg = np.zeros(n + 20, bool); r = np.zeros(n + 20)
+    for i in range(n + 20):
+        if rng.random() &lt; 0.004: hi = not hi
+        reg[i] = hi; r[i] = rng.normal() * (0.0018 if hi else 0.0006)
+    for i in range(20, n):
+        sd = r[i-20:i].std()
+        if r[i] &lt; -2 * sd:
+            r[i+1:i+7] += -0.00025 if reg[i] else 0.0005
+    days_idx = pd.bdate_range("2025-01-02", periods=days)
+    idx = [d + pd.Timedelta(minutes=570 + 5*b) for d in days_idx for b in range(per_day)]
+    c = 20000 * np.cumprod(1 + r[:n]); o = np.r_[20000, c[:-1]]
+    sig = np.where(reg[:n], 0.0018, 0.0006)
+    h = np.maximum(o, c) * (1 + np.abs(rng.normal(size=n)) * sig / 3)
+    l = np.minimum(o, c) * (1 - np.abs(rng.normal(size=n)) * sig / 3)
+    return pd.DataFrame({"Open": o, "High": h, "Low": l, "Close": c,
+                         "Volume": rng.integers(800, 2000, n)}, index=pd.DatetimeIndex(idx))
+
+if DATA_SOURCE == "yfinance":
+    df = load_yfinance(TICKER, INTERVAL, PERIOD)
+elif DATA_SOURCE == "csv":
+    df = load_csv(CSV_PATH)
+elif DATA_SOURCE == "databento":
+    df = load_databento(input("Databento API key: ").strip())
+else:
+    df = make_synthetic()
+df = df[~df.index.duplicated()].sort_index()
+print(f"{len(df):,} bars from {df.index[0]} to {df.index[-1]}")
+assert len(df) &gt;= 320, "Need at least ~320 bars (warm-up uses ~280)."
+
+# %% [markdown]
+# ## Module 2: features (each value uses only data up to that bar's close)
+
+# %%
+c = df["Close"]
+f = pd.DataFrame(index=df.index)
+f["ret"]   = c.pct_change()
+f["rng"]   = (df["High"] - df["Low"]) / c
+f["sd20"]  = f["ret"].rolling(20).std(ddof=0)
+f["ar20"]  = f["rng"].shift(1).rolling(20).mean()                     # average range of the PRIOR 20 bars
+f["z20"]   = (c - c.rolling(20).mean()) / c.rolling(20).std(ddof=0)
+f["trend"] = np.where(c &gt; c.rolling(50).mean(), "Above 50-bar mean", "Below 50-bar mean")
+f["comp"]  = ((df["High"].rolling(10).max() - df["Low"].rolling(10).min()) / c) / (10 * f["rng"].rolling(100).mean())
+f["vol"]   = f["sd20"].rolling(251).apply(lambda w: (w[:-1] &lt; w[-1]).mean() * 100, raw=True)  # volatility percentile
+f["hour"]  = df.index.strftime("%H:00")
+f["wday"]  = df.index.day_name().str[:3]
+f["hiN"]   = df["High"].shift(1).rolling(N).max()
+f["loN"]   = df["Low"].shift(1).rolling(N).min()
+print(f[["ret", "sd20", "vol", "z20", "comp"]].describe().round(4))
+
+# %% [markdown]
+# ## Module 3: events, sampled without overlap
+
+# %%
+WARM = 280
+n = len(df); split = int(n * IN_SAMPLE)
+O = df["Open"].to_numpy(); C = c.to_numpy()
+
+def is_event(i):
+    r, sd_prev = f["ret"].iat[i], f["sd20"].iat[i-1]
+    if EVENT == "drop": return r &lt; -K * sd_prev
+    if EVENT == "rise": return r &gt; K * sd_prev
+    if EVENT == "vx":   return f["rng"].iat[i] &gt; K * f["ar20"].iat[i]
+    if EVENT == "bo":   return C[i] &gt; f["hiN"].iat[i] and C[i-1] &lt;= f["hiN"].iat[i-1]
+    if EVENT == "bd":   return C[i] &lt; f["loN"].iat[i] and C[i-1] &gt;= f["loN"].iat[i-1]
+
+def events(start, end):
+    out, last = [], -10**9
+    for i in range(max(start, WARM), end):
+        if i - last &gt; HOLD and is_event(i):
+            out.append(i); last = i
+    return out
+
+def fwd(i):  # enter next bar's open, exit at the close HOLD bars later
+    return C[i + HOLD] / O[i + 1] - 1
+
+def stats(a):
+    a = np.asarray(a, float)
+    if len(a) &lt; 2: return dict(n=len(a), mean=np.nan, t=np.nan, win=np.nan)
+    return dict(n=len(a), mean=a.mean(), t=a.mean() / (a.std(ddof=1) / np.sqrt(len(a))), win=(a &gt; 0).mean())
+
+is_ev = events(WARM, split - HOLD - 1)
+base  = [DIRECTION * fwd(i) for i in range(WARM, split - HOLD - 1, HOLD)]
+print(pd.DataFrame({"Every bar": stats(base), "Events only": stats([DIRECTION * fwd(i) for i in is_ev])}).T.round(5))
+
+# %% [markdown]
+# ## Module 4: context breakdown (in-sample)
+
+# %%
+numeric = CONTEXT in ("vol", "z", "comp")
+if numeric:
+    vals = f[CONTEXT].iloc[is_ev].dropna()
+    edges = np.quantile(vals, [0.2, 0.4, 0.6, 0.8])
+    def bucket(i):
+        x = f[CONTEXT].iat[i]
+        return None if np.isnan(x) else f"Q{int(np.searchsorted(edges, x, side='right')) + 1}"
+else:
+    def bucket(i): return f[CONTEXT].iat[i]
+
+ctx = pd.DataFrame([{"bucket": bucket(i), "ret": DIRECTION * fwd(i)} for i in is_ev])
+table = ctx.groupby("bucket")["ret"].apply(lambda s: pd.Series(stats(s))).unstack()
+print(table.round(5))
+print("Buckets with fewer than 30 events are mostly noise.")
+
+# %% [markdown]
+# ## Modules 5-6: backtest with costs, and a parameter grid (in-sample only)
+
+# %%
+def backtest(ev_list):
+    rows = []
+    for i in ev_list:
+        if FILTER_BUCKET and bucket(i) != FILTER_BUCKET: continue
+        r = DIRECTION * fwd(i) - COST_PCT / 100
+        rows.append({"i": i, "time": df.index[i + 1], "ret": r, "usd": r * POSITION_USD})
+    return pd.DataFrame(rows, columns=["i", "time", "ret", "usd"])
+
+tr = backtest(is_ev)
+s = stats(tr["ret"]); eq = tr["usd"].cumsum()
+print(f"In-sample: {s['n']} trades, win {s['win']:.0%}, avg {s['mean']*100:.3f}%/trade, "
+      f"t-stat {s['t']:.2f}, total ${eq.iloc[-1] if len(eq) else 0:,.0f}, "
+      f"max DD ${(eq.cummax() - eq).max() if len(eq) else 0:,.0f}")
+
+# Parameter grid: look for a broad plateau, not one lucky cell.
+grid, variants = {}, 0
+K0, H0 = K, HOLD
+for k in (1.5, 2.0, 2.5, 3.0):
+    for h in (3, 6, 12, 24):
+        K, HOLD = k, h; variants += 1
+        t = backtest(events(WARM, split - HOLD - 1))
+        grid[(k, h)] = stats(t["ret"])["t"] if len(t) &gt; 1 else np.nan
+K, HOLD = K0, H0
+print("\nt-stat by K (rows) and HOLD (columns):")
+print(pd.Series(grid).unstack().round(2))
+print(f"Variants tested in this grid: {variants}. Add them to your research journal and the scorecard.")
+
+import os
+OUT = "output"; os.makedirs(OUT, exist_ok=True)
+IN_NOTEBOOK = "ipykernel" in sys.modules
+try:
+    import matplotlib
+    if not IN_NOTEBOOK: matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    eq.reset_index(drop=True).plot(title="In-sample equity ($)", figsize=(9, 3))
+    if IN_NOTEBOOK: plt.show()
+    else: plt.savefig(os.path.join(OUT, "equity.png"), dpi=120, bbox_inches="tight"); print("Saved output/equity.png")
+except Exception as e:
+    print("Plot skipped:", e)
+
+# %% [markdown]
+# ## The vault: out-of-sample, once
+
+# %%
+oos = pd.DataFrame(columns=tr.columns)
+if OPEN_VAULT:
+    oos = backtest(events(split, n - HOLD - 2))
+    so = stats(oos["ret"])
+    held = so["n"] &gt;= 10 and so["mean"] &gt; 0 and so["mean"] &gt;= 0.5 * s["mean"]
+    print(f"Out-of-sample: {so['n']} trades, avg {so['mean']*100:.3f}%/trade, t-stat {so['t']:.2f}")
+    print("HELD UP: move to paper trading." if held else "DID NOT HOLD UP: log it and move on. Don't re-tweak on this data.")
+else:
+    print("Vault closed. Set OPEN_VAULT = True once, when you're finished tweaking.")
+
+# %% [markdown]
+# ## Export for Edge Lab (Research lab + Trade lab)
+
+# %%
+prices = df.copy(); prices.index.name = "Date"
+prices.to_csv(os.path.join(OUT, "prices.csv"), date_format="%Y-%m-%d %H:%M")
+
+def export_rows(t, label):
+    return pd.DataFrame({
+        "Date/Time": t["time"].dt.strftime("%Y-%m-%d %H:%M"),
+        "Profit USD": t["usd"].round(2),
+        "Return pct": (t["ret"] * 100).round(4),
+        "Sample": label,
+        "Vol percentile": [round(f["vol"].iat[i]) if not np.isnan(f["vol"].iat[i]) else "" for i in t["i"]],
+        "Trend": [f["trend"].iat[i].split()[0] for i in t["i"]],
+        "Z-score": [round(f["z20"].iat[i], 2) for i in t["i"]],
+        "Hour": [f["hour"].iat[i][:2] for i in t["i"]],
+        "Context bucket": [bucket(i) for i in t["i"]],
+    })
+
+out = pd.concat([export_rows(tr, "in-sample")] + ([export_rows(oos, "out-of-sample")] if len(oos) else []))
+out.to_csv(os.path.join(OUT, "trades.csv"), index=False)
+print(f"Saved output/prices.csv ({len(prices):,} bars) and output/trades.csv ({len(out)} trades).")
+try:
+    from google.colab import files
+    files.download(os.path.join(OUT, "prices.csv")); files.download(os.path.join(OUT, "trades.csv"))
+except Exception:
+    print("Files are in the output folder. Load them into Edge Lab (index.html).")
+</pre>
+  </div></details>
+  <p class="small">Limits of the free route: intraday history from Yahoo is short, there's no free order-flow or tick data, and yfinance is unofficial, so it can break or rate-limit. For serious intraday futures work, spend some of Databento's free credits on 1-minute bars (the notebook has a cell for it).</p>
+
+  <div class="rl">
+    <div class="panel">
+      <h3>Research lab</h3>
+      <p class="small">Upload price bars (CSV with date, open, high, low, close), or use a sample market. Runs fully in your browser.</p>
+      <label class="f" for="rlText">Price CSV</label>
+      <textarea id="rlText" placeholder="Date,Open,High,Low,Close,Volume&#10;2025-01-02 09:30,..."></textarea>
+      <div class="btns"><button id="rlSample">Load sample market</button><label class="btn file" for="rlFile">Upload CSV<input id="rlFile" type="file" accept=".csv,.txt,text/csv" hidden></label></div>
+      <p class="small" id="rlInfo">No data loaded.</p>
+      <label class="f" for="rlEv">Event (module 3)</label>
+      <select id="rlEv"><option value="drop">Sharp drop: return below −k × volatility</option><option value="rise">Sharp rise: return above +k × volatility</option><option value="bo">Breakout above N-bar high</option><option value="bd">Breakdown below N-bar low</option><option value="vx">Range expansion: bar range above k × average</option></select>
+      <div class="two"><div><label class="f" for="rlK">k (size)</label><input id="rlK" type="number" value="2" step="0.25" min="0.5" max="6"></div><div><label class="f" for="rlN">N (lookback)</label><input id="rlN" type="number" value="20" step="1" min="5" max="200"></div></div>
+      <div class="two"><div><label class="f" for="rlH">Hold (bars)</label><input id="rlH" type="number" value="6" step="1" min="1" max="200"></div><div><label class="f" for="rlDir">Trade</label><select id="rlDir"><option value="1">Long after event</option><option value="-1">Short after event</option></select></div></div>
+      <label class="f" for="rlCtx">Context (module 4)</label>
+      <select id="rlCtx"><option value="vol">Volatility percentile</option><option value="trend">Trend: above/below 50-bar mean</option><option value="z">Extension: 20-bar z-score</option><option value="comp">Compression: 10-bar range vs normal</option><option value="hour">Hour of day</option><option value="wday">Weekday</option></select>
+      <label class="f" for="rlFilt">Only trade when context is</label>
+      <select id="rlFilt"><option value="">Any (no filter)</option></select>
+      <div class="two"><div><label class="f" for="rlCost">Round-trip cost %</label><input id="rlCost" type="number" value="0.02" step="0.01" min="0"></div><div><label class="f" for="rlNot">Position size $</label><input id="rlNot" type="number" value="20000" step="1000" min="100"></div></div>
+      <div class="btns"><button class="run" id="rlRun">Run research</button></div>
+      <p class="small">First 70% of bars = in-sample. The last 30% stays locked until you open the vault.</p>
+    </div>
+    <div class="panel" id="rlOut"><p class="empty">Load the sample market or your own prices, then run.</p></div>
+  </div>
+</div></section>
+
+<style>
+#tradelab{background:var(--soft);border-bottom:1px solid var(--line)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}
+.tl textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:10px}
+.tl .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tl .file{display:inline-flex;align-items:center}
+.tl label.f{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:var(--soft);border-radius:10px;padding:10px 12px}.kp span{font-size:13px;color:var(--mute);display:block}.kp b{font:800 clamp(20px,2.6vw,26px)/1.1 "Red Hat Display";white-space:nowrap}
+#tlFig{min-height:240px}
+.tbl{overflow-x:auto}.tbl td .bar{min-width:60px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+@media(max-width:820px){.tl{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="tradelab"><div class="wrap">
+  <h2>Trade lab: analyse your QuantPad or TradingView backtest</h2>
+  <p class="lede">Paste or upload a trade list (CSV). The lab finds the P&amp;L column, draws the equity curve, breaks results down by time and by any context column, and tests the trades against prop-challenge rules. Everything runs in your browser; nothing is uploaded.</p>
+  <div class="tl">
+    <div class="panel">
+      <label class="f" for="tlText">Trade list CSV</label>
+      <textarea id="tlText" placeholder="Date/Time,Profit USD,ATR percentile&#10;2024-01-02 09:45,125,32&#10;..."></textarea>
+      <div class="btns"><button id="tlRun">Analyse</button><button id="tlSample">Load sample trades</button><label class="btn file" for="tlFile">Upload CSV<input id="tlFile" type="file" accept=".csv,.txt,text/csv" hidden></label></div>
+      <div class="two"><div><label class="f" for="tlPnl">P&amp;L column</label><select id="tlPnl"></select></div><div><label class="f" for="tlGroup">Break down by</label><select id="tlGroup"></select></div></div>
+      <label class="f">Prop challenge test (bootstrap of your trades)</label>
+      <div class="two"><div><label class="small" for="tlTgt">Profit target $</label><input id="tlTgt" type="number" value="3000" inputmode="numeric"></div><div><label class="small" for="tlDD">Max loss $</label><input id="tlDD" type="number" value="2000" inputmode="numeric"></div></div>
+      <p class="small">Static loss limit from the start; real firms often trail it, which is harder.</p>
+      <p class="small" id="tlNote">Works with TradingView "List of trades" exports (exit rows are used) and any CSV with a profit/P&amp;L column.</p>
+    </div>
+    <div class="panel" id="tlOut"><p class="empty">Load the sample or paste your trades to see the analysis.</p></div>
+  </div>
+</div></section>
+
+<style>
+.lessons{display:grid;gap:12px}
+details.les{border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}
+details.les>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:center;min-height:56px}
+details.les>summary::-webkit-details-marker{display:none}
+.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:700 15px "Red Hat Display";color:var(--blue2)}
+.les.done .num{background:var(--blue);color:#fff}
+.les .body{padding:0 18px 18px 66px;max-width:820px}
+.les .body p,.les .body li{margin:0 0 10px}
+.les .body ul,.les .body ol{padding-left:20px;margin:0 0 10px}
+.mark{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.mark input{width:22px;height:22px;accent-color:var(--blue)}
+.rows{display:grid;gap:8px;margin:12px 0}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue2)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.formula{font:600 16px "Red Hat Display";background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.les .body{padding:0 16px 16px}.row{grid-template-columns:7em minmax(0,1fr) 3.4em}}
+</style>
+<section class="band" id="learn"><div class="wrap">
+  <h2>Learn: how real quant traders find an edge</h2>
+  <p class="lede">Seven short lessons. Open one, read it, tick it off. Your progress stays in this browser.</p>
+  <div class="lessons">
+
+  <details class="les" data-k="l1"><summary><span class="num">1</span><h3>Two very different things called "prop trading"</h3></summary><div class="body">
+    <p><b>Institutional prop firms</b> (Jane Street, Optiver, Citadel Securities, Jump, Hudson River Trading and similar) trade their own money. You get hired, usually through hard maths, probability and coding interviews, and you're paid a salary plus bonus. Their edges come from market-making, speed, infrastructure, data and huge research teams, and they keep those edges secret.</p>
+    <p><b>Retail "funded trader" firms</b> sell you an evaluation. You pay a fee, try to hit a profit target without breaking a drawdown limit, and if you pass you trade a (often simulated) account for a profit split. Much of their revenue comes from the fees of people who fail.</p>
+    <p>The largest public dataset (FPFX Tech, ~300,000 accounts across 10 firms) found:</p>
+    <div class="rows">
+      <div class="row"><span>Bought a challenge</span><div class="bar"><i style="width:100%"></i></div><b>100%</b></div>
+      <div class="row"><span>Passed / funded</span><div class="bar"><i style="width:14%"></i></div><b>~14%</b></div>
+      <div class="row"><span>Got any payout</span><div class="bar"><i style="width:7%;background:var(--mag)"></i></div><b>~7%</b></div>
+    </div>
+    <p>And the average payout for those paid was about 4% of the account size. Not a scam by definition, but know which business you're the customer of.</p>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l2"><summary><span class="num">2</span><h3>What an "edge" actually is</h3></summary><div class="body">
+    <p>An edge is a positive expected value per trade <i>after costs</i>, that holds up on data you didn't use to find it.</p>
+    <p class="formula">Expectancy = win% × avg win − loss% × avg loss − costs</p>
+    <p>Win rate alone means nothing. 90% winners that make 1 and losers that lose 10 is a losing system. 35% winners that make 3 and lose 1 is a good one.</p>
+    <p>Before trusting any edge, answer: <b>who is on the other side, and why do they keep paying me?</b> Real answers look like:</p>
+    <ul>
+      <li><b>Risk premium:</b> you're paid to hold risk others don't want (e.g. selling insurance-like options, carry, value).</li>
+      <li><b>Structural flows:</b> forced buyers/sellers such as index rebalances, hedging, month-end flows.</li>
+      <li><b>Behavioural:</b> systematic over/under-reaction (momentum, post-earnings drift).</li>
+      <li><b>Liquidity &amp; speed:</b> market-making, getting paid the spread. Mostly out of reach for retail.</li>
+      <li><b>Information / data:</b> something you measure better or earlier than others.</li>
+    </ul>
+    <p>"The chart pattern looks bullish" is not an answer to that question.</p>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l3"><summary><span class="num">3</span><h3>Alpha decay: why public strategies stop working</h3></summary><div class="body">
+    <p>This is the video's core point. When an edge becomes known, more money trades it, prices adjust earlier, and the profit shrinks or disappears. That's why real firms never publish theirs.</p>
+    <p>McLean &amp; Pontiff (Journal of Finance, 2016) re-tested 97 published stock-return predictors. Average returns, indexed to the original study:</p>
+    <div class="rows">
+      <div class="row"><span>In the paper</span><div class="bar"><i style="width:100%"></i></div><b>100</b></div>
+      <div class="row"><span>After the sample</span><div class="bar"><i style="width:74%"></i></div><b>74</b></div>
+      <div class="row"><span>After publication</span><div class="bar"><i style="width:42%;background:var(--mag)"></i></div><b>42</b></div>
+    </div>
+    <p>The first drop is data-mining (it was partly luck). The second drop is the market learning. If peer-reviewed edges lose more than half their power once published, a setup taught to millions on YouTube either never had an edge or is crowded out.</p>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l4"><summary><span class="num">4</span><h3>The research pipeline for finding your own strategy</h3></summary><div class="body">
+    <ol>
+      <li><b>Hypothesis first.</b> Write down <i>why</i> it should work (lesson 2) before touching data.</li>
+      <li><b>Clean data.</b> Include delisted stocks, real timestamps, corporate actions.</li>
+      <li><b>Split the data.</b> Lock away the most recent 20–30% as out-of-sample. Don't look.</li>
+      <li><b>Simple backtest</b> with realistic costs: commissions, spread, slippage, borrow fees.</li>
+      <li><b>Robustness:</b> nearby parameters should also work; test other markets and time periods; walk-forward test.</li>
+      <li><b>Open the vault once.</b> Run on the out-of-sample data. If it fails, it's dead. Don't tweak and retry.</li>
+      <li><b>Paper trade</b> for weeks to check fills and execution match the backtest.</li>
+      <li><b>Go live tiny</b>, compare live vs. backtest, scale only if they match.</li>
+    </ol>
+    <p>Expect most ideas to die. Killing ideas cheaply is the job. <a href="#playbook">The Playbook below</a> walks through every step in depth.</p>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l5"><summary><span class="num">5</span><h3>Backtest traps that fake an edge</h3></summary><div class="body">
+    <ul>
+      <li><b>Overfitting:</b> tuning until the past looks perfect. The top experiment on this page.</li>
+      <li><b>Multiple testing:</b> try 200 ideas and a few will look great by chance. Academics suggest demanding a t-stat above ~3, not 2 (Harvey, Liu &amp; Zhu).</li>
+      <li><b>Look-ahead bias:</b> using information you wouldn't have had yet, like the day's close to trade at the open.</li>
+      <li><b>Survivorship bias:</b> testing only on stocks that still exist today.</li>
+      <li><b>Ignoring costs:</b> high-frequency ideas often flip from profit to loss after spread and slippage.</li>
+      <li><b>Too few trades:</b> 30 trades proves almost nothing. Aim for hundreds.</li>
+      <li><b>One regime:</b> a strategy tested only in a bull market is a bull-market bet.</li>
+    </ul>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l6"><summary><span class="num">6</span><h3>Risk and sizing: staying alive long enough</h3></summary><div class="body">
+    <p>Losses hurt more than gains help:</p>
+    <table><thead><tr><th>Drawdown</th><th class="n">Gain needed to recover</th></tr></thead><tbody>
+      <tr><td>−10%</td><td class="n">+11%</td></tr><tr><td>−25%</td><td class="n">+33%</td></tr><tr><td>−50%</td><td class="n">+100%</td></tr><tr><td>−75%</td><td class="n">+300%</td></tr></tbody></table>
+    <ul>
+      <li>Risk a small, fixed fraction per trade (pros often use 0.25–1%).</li>
+      <li>The Kelly formula gives the growth-optimal size, but it's brutal on drawdowns; most professionals use half-Kelly or less, and only when they trust their edge estimate.</li>
+      <li>Judge strategies by <b>Sharpe ratio</b> (return per unit of volatility) and <b>max drawdown</b>, not by best month.</li>
+    </ul>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+
+  <details class="les" data-k="l7"><summary><span class="num">7</span><h3>A realistic path from here</h3></summary><div class="body">
+    <ol>
+      <li>Learn Python (pandas, numpy) and core statistics: distributions, regression, hypothesis testing.</li>
+      <li>Replicate one published anomaly (e.g. momentum) end to end. You'll learn more from the pipeline than the result.</li>
+      <li>Build your own hypotheses from lesson 2 in a niche big funds ignore (too small for them, fine for you).</li>
+      <li>Keep a research journal: every idea, every test, including the dead ones.</li>
+      <li>If you want the institutional route, practise probability puzzles, mental maths and market-making games, and apply to trading internships.</li>
+    </ol>
+    <label class="mark"><input type="checkbox"> Mark as learned</label>
+  </div></details>
+  </div>
+</div></section>
+
+<style>
+#playbook{border-top:1px solid var(--line)}
+.phases{display:grid;gap:12px}
+.ph .body h4{font:700 16px "Red Hat Display";margin:16px 0 6px}
+.chk{list-style:none;padding:10px 0 0;margin:14px 0 0;border-top:1px dashed var(--line)}
+.chk li{margin:0}.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin-top:2px}
+.tip{background:var(--soft);border-radius:10px;padding:12px 14px;margin:12px 0}
+.tip b:first-child{color:var(--blue2)}
+.warn{border-left:4px solid var(--mag);padding:4px 12px;margin:12px 0}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.codehead button{min-height:36px;font-size:13px;padding:0 12px}
+pre{background:#0b1f4b;color:#e8ecf7;padding:14px;border-radius:10px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:6px 0 10px;overflow-x:auto}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0 20px;max-width:420px}.pbar i{display:block;height:100%;width:0;background:var(--mag);transition:width .3s}
+</style>
+<section class="band" id="playbook"><div class="wrap">
+  <h2>The Playbook: how to find a profitable strategy, step by step</h2>
+  <p class="lede">The full research process quant teams use, adapted for one person with a laptop. Nine phases, from setting up your tools to running a live strategy. Each one ends with a checklist; tick items as you go.</p>
+  <p class="small" id="pbLab">Playbook progress: 0%</p><div class="pbar"><i id="pbBar"></i></div>
+  <div class="phases">
+
+  <details class="les ph" data-k="p0"><summary><span class="num">0</span><h3>Set up your research lab</h3></summary><div class="body">
+    <p>Before ideas, build the workbench. A clean setup is what stops you fooling yourself later.</p>
+    <h4>Tools</h4>
+    <ul>
+      <li><b>Python</b> with pandas, numpy, matplotlib, statsmodels and scipy. Jupyter notebooks for exploring.</li>
+      <li><b>A backtester:</b> write your own vectorised one first (the template in phase 4), then consider vectorbt, backtrader or QuantConnect (LEAN) for event-driven tests.</li>
+      <li><b>Version control</b> (git), so every test can be reproduced.</li>
+    </ul>
+    <h4>Data</h4>
+    <ul>
+      <li><b>Free to start:</b> yfinance for ETFs and indices; the Kenneth French Data Library for academic factor returns; FRED for macro data.</li>
+      <li><b>Paid, for serious stock work:</b> a survivorship-bias-free source that includes delisted companies (e.g. Norgate, Sharadar, CRSP via a university). Free stock data only covers companies that still exist, which inflates backtests.</li>
+      <li><b>Intraday/futures:</b> vendors like Databento, Polygon or your broker's history. Intraday data is expensive and noisy; start daily.</li>
+    </ul>
+    <h4>The research journal</h4>
+    <p>A simple spreadsheet or markdown log with one row per idea: date, hypothesis, data, number of variants tested, in-sample result, out-of-sample result, verdict, notes. The <b>variants-tested</b> column is the most important number you'll keep: it's what lets you correct for luck in phase 5.</p>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p0a"> Python environment with pandas/numpy working</label></li><li><label><input type="checkbox" data-c="p0b"> One clean daily data source loaded</label></li><li><label><input type="checkbox" data-c="p0c"> Research journal created with a "variants tested" column</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p1"><summary><span class="num">1</span><h3>Pick a battlefield you can actually win on</h3></summary><div class="body">
+    <p>Most retail traders lose because they fight the strongest players on their home ground. Choose where your small size is an <i>advantage</i>.</p>
+    <h4>Where you can't compete</h4>
+    <ul><li>High-frequency and latency strategies (microseconds matter; firms spend millions on hardware and exchange co-location).</li><li>Scalping the most liquid futures and FX on 1-minute charts, where the other side is often a professional market-maker.</li></ul>
+    <h4>Where an individual has a real shot</h4>
+    <ul>
+      <li><b>Small capacity:</b> strategies that make good returns on $50k but can't absorb $500m. Big funds ignore them because they can't move the needle.</li>
+      <li><b>Longer holding periods</b> (days to months), where speed doesn't matter and costs are a smaller share of each trade.</li>
+      <li><b>Niche markets and events:</b> smaller stocks, specific calendar or flow events, less-followed futures.</li>
+      <li><b>Patience:</b> you have no client who'll pull money after a bad quarter, so you can hold strategies institutions can't stomach.</li>
+    </ul>
+    <h4>Decide your constraints up front</h4>
+    <p>Capital, markets your broker allows, hours per day, whether you can short, and your maximum tolerable drawdown. A strategy that needs screen time at 15:30 every day is useless if you work then.</p>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p1a"> Chosen a market and holding period where speed isn't the edge</label></li><li><label><input type="checkbox" data-c="p1b"> Written down capital, time and max-drawdown limits</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p2"><summary><span class="num">2</span><h3>Generate hypotheses, not patterns</h3></summary><div class="body">
+    <p>The biggest difference between quants and chart-pattern traders: quants start with a <b>reason</b> the market should behave a certain way, then test it. Searching data for patterns first guarantees you'll find some, and most will be noise.</p>
+    <h4>Where good ideas come from</h4>
+    <ul>
+      <li><b>Forced or constrained traders:</b> index funds that must buy at the rebalance, funds that must sell downgraded bonds, option dealers who must hedge, pension funds rebalancing at month-end. Constraints create predictable flows.</li>
+      <li><b>Risk transfer:</b> someone wants to offload a risk and will pay you to hold it (insurance-like trades, carry, liquidity provision).</li>
+      <li><b>Behaviour:</b> slow reaction to news, overreaction to dramatic moves, attention effects, tax-motivated selling.</li>
+      <li><b>Academic papers:</b> SSRN and journals publish hundreds of anomalies. Remember lesson 3: published means decayed, but papers teach the <i>method</i> and give you ideas to twist for a niche.</li>
+      <li><b>Your own domain knowledge:</b> an industry you work in, a market you understand better than most. Real edge often lives here.</li>
+    </ul>
+    <h4>Hypothesis template</h4>
+    <div class="tip">Because <b>[who]</b> must/tends to <b>[behaviour]</b>, <b>[asset]</b> should <b>[move how]</b> over <b>[horizon]</b>. I'll measure it with <b>[signal]</b>. I'll know I'm wrong if <b>[result]</b>.</div>
+    <div class="tip"><b>Example:</b> Because index funds must buy stocks added to an index at the closing price on the effective date, newly added stocks should be pushed up before inclusion and partly reverse after. Signal: days relative to announcement and effective date. Wrong if the average move is not distinguishable from similar stocks not added.</div>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p2a"> At least 5 hypotheses written with the template</label></li><li><label><input type="checkbox" data-c="p2b"> Each one names who is on the other side</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p3"><summary><span class="num">3</span><h3>Test the signal before building a strategy</h3></summary><div class="body">
+    <p>Don't jump to entries, stops and targets. First ask one question: <b>does my signal predict future returns at all?</b> If not, no amount of trade management will save it.</p>
+    <h4>Split your data first</h4>
+    <p>Lock away the most recent 20–30% of your history now. Everything in phases 3–5 uses only the older part ("in-sample"). Don't peek.</p>
+    <h4>Three quick tests</h4>
+    <ol>
+      <li><b>Bucket test:</b> sort observations into 5 groups (quintiles) by signal strength. Compute the average forward return of each group. You want a clear, roughly <i>monotonic</i> staircase, not one lucky bucket.</li>
+      <li><b>Information coefficient (IC):</b> the rank correlation between today's signal and the next period's return. In practice, an IC of 0.02–0.05 can already be valuable if it's consistent and you have many bets.</li>
+      <li><b>Consistency over time:</b> compute the IC or bucket spread year by year. An edge that comes from one crazy year isn't an edge.</li>
+    </ol>
+    <h4>Keep it simple</h4>
+    <p>Few parameters, round numbers, rules you could explain to a friend. Every extra parameter is another chance to overfit. If the raw signal is weak, kill it here, log it in your journal and move on: that's a cheap, successful outcome.</p>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p3a"> Out-of-sample data locked away</label></li><li><label><input type="checkbox" data-c="p3b"> Bucket test shows a monotonic pattern</label></li><li><label><input type="checkbox" data-c="p3c"> Signal holds in most individual years</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p4"><summary><span class="num">4</span><h3>Build an honest backtest</h3></summary><div class="body">
+    <p>Now turn the signal into a strategy and simulate it as realistically as you can. The goal isn't a pretty curve; it's a fair estimate of what you'd really have earned.</p>
+    <h4>Non-negotiables</h4>
+    <ul>
+      <li><b>Trade on the next bar.</b> If the signal uses today's close, you act tomorrow. This one line removes most look-ahead bias.</li>
+      <li><b>Costs on every trade:</b> commission, half the bid-ask spread each way, slippage, plus borrow fees for shorts and financing for leverage. When unsure, overestimate.</li>
+      <li><b>Point-in-time data:</b> use only information that was public at that moment (earnings dates, index membership, revised economic data).</li>
+      <li><b>Survivorship-free universe</b> for stocks, with dividends and splits handled.</li>
+      <li><b>Realistic fills:</b> limit orders don't always fill; you can't trade size in illiquid names at the quoted price.</li>
+      <li><b>Sensible sizing:</b> volatility targeting (smaller positions in wilder assets) gives a fairer picture than fixed share counts.</li>
+    </ul>
+    <h4>Metrics to record</h4>
+    <p>Annual return, volatility, Sharpe ratio, max drawdown and its length, number of trades, win rate, average win/loss, turnover, and the correlation to simply holding the market. Put them all in the journal, along with how many variants you tried.</p>
+    <div class="codehead"><b>Starter template (Python)</b><button id="copyCode">Copy code</button></div>
+<pre id="code"># pip install yfinance pandas numpy
+import numpy as np, pandas as pd, yfinance as yf
+
+px  = yf.download("SPY", start="2005-01-01", auto_adjust=True)["Close"].squeeze()
+ret = px.pct_change().fillna(0)
+
+def backtest(px, ret, lookback=200, cost_bps=2):
+    # Hypothesis: trends persist, so hold when price is above its average
+    signal   = (px > px.rolling(lookback).mean()).astype(float)
+    pos      = signal.shift(1).fillna(0)        # act on the NEXT bar: no look-ahead
+    turnover = pos.diff().abs().fillna(0)
+    return pos * ret - turnover * cost_bps / 1e4  # pay costs on every change
+
+def sharpe(r):
+    return np.sqrt(252) * r.mean() / r.std()
+
+split = int(len(px) * 0.7)                       # last 30% stays locked away
+tr_px, tr_ret = px.iloc[:split], ret.iloc[:split]
+
+grid = {lb: sharpe(backtest(tr_px, tr_ret, lb)) for lb in range(50, 301, 25)}
+print(pd.Series(grid).round(2))   # want a broad plateau, not a single spike
+print("Variants tested:", len(grid))   # log this in your journal
+
+chosen = 200                        # decided BEFORE opening the vault
+oos = backtest(px, ret, chosen).iloc[split:]
+print("Out-of-sample Sharpe:", round(sharpe(oos), 2))
+print("Buy & hold OOS Sharpe:", round(sharpe(ret.iloc[split:]), 2))</pre>
+    <p class="small">A teaching template, not a recommendation: a simple trend filter on one ETF. Swap in your own hypothesis from phase 2.</p>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p4a"> Signals trade on the next bar</label></li><li><label><input type="checkbox" data-c="p4b"> Realistic costs included (and overestimated)</label></li><li><label><input type="checkbox" data-c="p4c"> All metrics and variant count logged</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p5"><summary><span class="num">5</span><h3>Try to kill it: robustness testing</h3></summary><div class="body">
+    <p>Switch sides. Your job now is to prove the strategy is fake. Whatever survives a serious attack is worth something.</p>
+    <ol>
+      <li><b>Parameter plateau:</b> plot performance across a grid of parameters (a heatmap). Real effects form broad hills where nearby values also work. A lone spike is overfitting.</li>
+      <li><b>Double the costs.</b> If profit vanishes, the edge is too thin to survive real-world execution.</li>
+      <li><b>Remove the best trades.</b> Drop the top 5–10 trades. If the rest is flat, you have a lottery ticket, not a strategy.</li>
+      <li><b>Sub-periods and regimes:</b> split by time (each 2–3 years), bull vs bear, high vs low volatility. Expect variation but not total dependence on one regime.</li>
+      <li><b>Other markets:</b> does the same logic work on related assets (other indices, sectors, countries)? Robust ideas usually generalise somewhat.</li>
+      <li><b>Walk-forward test:</b> repeatedly fit parameters on a rolling past window and trade the next unseen window. This mimics how you'd really run it.</li>
+      <li><b>Monte Carlo of trades:</b> reshuffle the order of your trade results thousands of times to see the range of drawdowns you could face. Plan for the bad end, not the backtest's single path.</li>
+      <li><b>Is it just a known factor?</b> Regress returns against the market and common factors (momentum, value, size). If it's mostly market exposure, buying an index fund does the same job cheaper.</li>
+      <li><b>Correct for luck.</b> The more variants you tried, the higher the bar. Academics suggest a t-stat above about 3 for new findings, and the Deflated Sharpe Ratio adjusts for how many tests you ran. Use the <a href="#scorecard">Strategy scorecard</a> below.</li>
+    </ol>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p5a"> Parameter heatmap shows a plateau</label></li><li><label><input type="checkbox" data-c="p5b"> Survives doubled costs and removing top trades</label></li><li><label><input type="checkbox" data-c="p5c"> Walk-forward and sub-period tests done</label></li><li><label><input type="checkbox" data-c="p5d"> Passed the luck-adjusted scorecard</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p6"><summary><span class="num">6</span><h3>Open the vault: the out-of-sample verdict</h3></summary><div class="body">
+    <p>This is the moment of truth, and you only get one shot per idea.</p>
+    <ol>
+      <li><b>Pre-register the rules.</b> Before running, write in your journal the exact strategy, parameters and what counts as a pass (for example: positive returns, Sharpe at least half the in-sample figure, similar trade frequency and win rate).</li>
+      <li><b>Run it once</b> on the locked data.</li>
+      <li><b>Judge honestly.</b> Out-of-sample results are almost always worse than in-sample; that's normal. A drop to roughly half is common for a real edge. Wrong sign or near zero means it's dead.</li>
+    </ol>
+    <div class="warn"><b>The cardinal sin:</b> seeing a bad result, tweaking the rules, and testing on the vault again. The moment you do, the vault becomes in-sample data and you've lost your only honest test. If you must iterate, you need new unseen data (more time, a different market).</div>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p6a"> Pass criteria written before testing</label></li><li><label><input type="checkbox" data-c="p6b"> Ran out-of-sample exactly once and accepted the result</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p7"><summary><span class="num">7</span><h3>Incubate: paper trade, then go live small</h3></summary><div class="body">
+    <p>Backtests can't capture everything: fills, data delays, your own hesitation, broker quirks. Incubation closes that gap.</p>
+    <ul>
+      <li><b>Paper trade</b> for several weeks (longer for slow strategies) with the exact rules, logging every signal and hypothetical fill.</li>
+      <li><b>Go live at a small size</b> (e.g. 10–25% of planned risk). Real money reveals slippage and psychology paper can't.</li>
+      <li><b>Compare live vs. backtest trade by trade:</b> are entries and exits matching? Is slippage within your cost assumption?</li>
+      <li><b>Scale in steps</b> (25% → 50% → 100%) only while live behaviour stays consistent with the backtest.</li>
+    </ul>
+    <div class="tip"><b>Automate early.</b> Even a simple script that generates the day's orders removes discretion, the most common way traders break good systems.</div>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p7a"> Paper traded and compared to the backtest</label></li><li><label><input type="checkbox" data-c="p7b"> Live at small size with slippage tracked</label></li></ul>
+  </div></details>
+
+  <details class="les ph" data-k="p8"><summary><span class="num">8</span><h3>Run it like a business: monitor, kill, diversify</h3></summary><div class="body">
+    <p>Every edge decays eventually. Professionals plan for that from day one.</p>
+    <h4>Monitoring</h4>
+    <ul><li>Track rolling Sharpe, drawdown and trade statistics weekly against the range your Monte Carlo predicted.</li><li>Keep a live journal: unusual fills, rule breaks, market events.</li></ul>
+    <h4>Kill rules, set in advance</h4>
+    <p>Decide <i>before going live</i> when you'll stop: for example, a drawdown beyond the worst 5% of your Monte Carlo paths, or 6–12 months of performance clearly outside the expected range. Deciding in the middle of a drawdown, under stress, rarely goes well.</p>
+    <h4>Build a portfolio of edges</h4>
+    <p>One strategy is fragile. Several uncorrelated ones are far stronger: with correlation ρ between N strategies of similar Sharpe, the combined Sharpe is roughly</p>
+    <p class="formula">Sharpe × √( N ÷ (1 + (N − 1) × ρ) )</p>
+    <p>Four strategies with Sharpe 0.6 and correlation 0.2 combine to about 0.95. That's why quant firms run hundreds of small edges instead of one big one, and why your research pipeline should never stop.</p>
+    <ul class="chk"><li><label><input type="checkbox" data-c="p8a"> Kill rules written before going live</label></li><li><label><input type="checkbox" data-c="p8b"> Working on a second, uncorrelated idea</label></li></ul>
+  </div></details>
+  </div>
+</div></section>
+
+<style>
+#scorecard{background:var(--blue);color:#fff}
+#scorecard .lede{color:#c3cdee}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
+.scp{background:#0a1a40;border:1px solid #23397a;border-radius:14px;padding:18px}
+#scorecard .ctl input[type=range]{accent-color:var(--mag)}
+.num-in{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:12px;align-items:center;margin:8px 0}
+.num-in input{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid #23397a;background:#07122e;color:#fff;padding:0 10px;width:100%;text-align:right}
+.ticks label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-size:15px}
+.ticks input{width:20px;height:20px;flex:none;accent-color:var(--mag);margin-top:2px}
+.grade{font:800 clamp(28px,4vw,40px)/1.1 "Red Hat Display";margin:0 0 6px}
+.cmp{display:grid;gap:8px;margin:14px 0}
+.cmp .row span{color:#c3cdee}.cmp .bar{background:#07122e}
+.checks{list-style:none;padding:0;margin:10px 0 0}.checks li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #1d2f63;font-size:15px}
+.pill{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:2px;min-width:3.4em;text-align:center}
+.pill.ok{background:#e8ecf7;color:#0b1f4b}.pill.no{background:var(--mag);color:#fff}
+@media(max-width:820px){.sc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="scorecard"><div class="wrap">
+  <h2>Strategy scorecard: is your backtest real or luck?</h2>
+  <p class="lede">Enter your backtest results. The scorecard adjusts for how many variants you tried (a simplified Deflated Sharpe Ratio) and runs the robustness checks from phase 5.</p>
+  <div class="sc">
+    <div class="scp">
+      <div id="scCtl"></div>
+      <div class="num-in"><label for="scN">Variants / ideas tested</label><input id="scN" type="number" min="1" max="100000" value="50" inputmode="numeric"></div>
+      <div class="num-in"><label for="scT">Number of trades</label><input id="scT" type="number" min="1" max="1000000" value="240" inputmode="numeric"></div>
+      <div class="ticks" id="scTicks"></div>
+    </div>
+    <div class="scp">
+      <p class="grade" id="scGrade">–</p>
+      <p id="scMsg" style="color:#e6ebfb;margin:0"></p>
+      <div class="cmp">
+        <div class="row"><span>Your Sharpe</span><div class="bar"><i id="bYou" style="background:#fff"></i></div><b id="vYou">–</b></div>
+        <div class="row"><span>Best of luck</span><div class="bar"><i id="bLuck" style="background:var(--mag)"></i></div><b id="vLuck">–</b></div>
+      </div>
+      <p class="small" style="color:#c3cdee">"Best of luck" is the Sharpe you'd expect from the best of your N variants if none had any skill.</p>
+      <ul class="checks" id="scChecks"></ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px}
+.idea{border:1.5px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.idea h3{font-size:19px;margin-bottom:4px}
+.idea .fit{font-size:13px;font-weight:700;color:var(--blue2)}
+.idea dl{margin:10px 0 0;display:grid;gap:8px}.idea dt{font-size:13px;font-weight:700;color:var(--mute)}.idea dd{margin:0;font-size:15px}
+.reads li{margin-bottom:8px}
+</style>
+<section class="band" id="ideas"><div class="wrap">
+  <h2>Idea library: strategy families and why they can pay</h2>
+  <p class="lede">Starting points for phase 2, not strategies to copy. All are publicly known, so the plain version is crowded; edge comes from your own twist, niche or execution.</p>
+  <div class="ideas" id="ideaGrid"></div>
+
+  <h3 style="margin-top:40px">Further reading, in order</h3>
+  <ol class="reads">
+    <li><b>Robert Carver, <i>Systematic Trading</i>:</b> the best practical book on designing and sizing systematic strategies as an individual.</li>
+    <li><b>Ernest Chan, <i>Quantitative Trading</i>:</b> hands-on guide to running a one-person quant operation.</li>
+    <li><b>David Aronson, <i>Evidence-Based Technical Analysis</i>:</b> how to test trading rules with proper statistics and avoid data-mining bias.</li>
+    <li><b>Antti Ilmanen, <i>Expected Returns</i>:</b> the big map of where returns come from across asset classes.</li>
+    <li><b>Marcos López de Prado, <i>Advances in Financial Machine Learning</i>:</b> advanced; backtest overfitting, the Deflated Sharpe Ratio, proper cross-validation.</li>
+  </ol>
+</div></section>
+
+<style>
+#lab{background:var(--soft);border-block:1px solid var(--line)}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.presets button{font-size:14px;padding:0 12px}
+.presets button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 12px;align-items:center;margin-bottom:6px}
+.ctl label{font-size:14px;font-weight:600}.ctl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.ctl input{grid-column:1/-1;width:100%;accent-color:var(--blue2);height:32px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.out div{background:var(--soft);border-radius:10px;padding:10px 12px}.out span{font-size:13px;color:var(--mute);display:block}
+.out b{font:800 clamp(22px,3vw,30px)/1.1 "Red Hat Display";white-space:nowrap}.out .hot b{color:var(--magt)}
+#lab .fig{min-height:280px}
+.msg{border-left:4px solid var(--mag);padding:6px 12px;margin:14px 0 0}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.out{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="lab"><div class="wrap">
+  <h2>Challenge simulator: is it skill or luck?</h2>
+  <p class="lede">Set your win rate, reward-to-risk and risk per trade, then run 3,000 prop-firm challenges. See what passing really says about your edge, and what it costs.</p>
+  <div class="sim">
+    <div class="panel">
+      <div class="presets" id="presets">
+        <button data-p="0">No edge</button><button data-p="1">Small real edge</button><button data-p="2">"Send it" 3% risk</button>
+      </div>
+      <div id="ctls"></div>
+    </div>
+    <div class="panel">
+      <div class="out">
+        <div><span>Edge per trade</span><b id="oE">–</b></div>
+        <div class="hot"><span>Pass rate</span><b id="oP">–</b></div>
+        <div><span>Fees per pass</span><b id="oF">–</b></div>
+      </div>
+      <div class="fig"><svg id="csvg" role="img" aria-label="Sample challenge equity paths with target and drawdown lines"></svg></div>
+      <p class="small">25 of the 3,000 simulated attempts. Static drawdown from the starting balance; costs in R (fraction of your risk per trade).</p>
+      <p class="msg" id="oMsg"></p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.claims{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+details.cl{border:1.5px solid var(--line);border-radius:14px;background:var(--panel);padding:0}
+details.cl summary{list-style:none;cursor:pointer;padding:18px;min-height:44px}
+details.cl summary::-webkit-details-marker{display:none}
+.tag{font-size:13px;font-weight:700;color:var(--magt)}
+.cl q{display:block;font:700 19px/1.3 "Red Hat Display";margin:6px 0 8px;quotes:"“" "”"}
+.tap{font-size:13px;color:var(--mute)}.cl[open] .tap{display:none}
+.real{padding:0 18px 18px;border-top:1px solid var(--line);margin-top:0}
+.real .tag{color:var(--blue2);display:block;margin:12px 0 4px}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 18px;margin:14px 0}
+.flags label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.flags input{width:22px;height:22px;flex:none;accent-color:var(--mag);margin-top:1px}
+.score{font:800 22px "Red Hat Display"}
+</style>
+<section class="band" id="reality"><div class="wrap">
+  <h2>Influencers vs reality</h2>
+  <p class="lede">The video's argument: if a strategy is free on YouTube, it's either not an edge or it's being arbitraged away. Tap each claim to see what the evidence says.</p>
+  <div class="claims" id="claims"></div>
+
+  <h3 style="margin-top:40px">Red-flag check: rate any trading influencer</h3>
+  <p class="small">Tick what applies to someone you follow.</p>
+  <div class="flags" id="flags"></div>
+  <p class="score" id="flagScore">0 red flags</p>
+</div></section>
+
+<style>
+#quiz{background:var(--soft);border-top:1px solid var(--line)}
+.q{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;max-width:820px}
+.q h3{font-size:18px;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;padding:10px 14px;height:auto;line-height:1.35}
+.opts button.ok{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 14%,var(--panel))}
+.opts button.no{border-color:var(--mag);background:color-mix(in srgb,var(--mag) 12%,var(--panel))}
+.why{margin:12px 0 0;font-size:15px;color:var(--mute)}
+.qhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:820px;margin-bottom:16px}
+</style>
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Quiz: would you spot the trap?</h2>
+  <div class="qhead"><p class="score" id="qScore">0 / 9</p><button id="qReset">Reset quiz</button></div>
+  <div id="qs"></div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line)}footer li{margin-bottom:6px;font-size:15px}
+</style>
+<footer class="band"><div class="wrap">
+  <h3>Sources</h3>
+  <ul>
+    <li><a href="https://www.youtube.com/watch?v=fIEwVmJJ06s">DeltaTrend Trading, "Build Your Own Trading Strategy" (YouTube, Dec 2025)</a></li>
+    <li><a href="https://www.gwern.net/doc/economics/2016-mclean.pdf">McLean &amp; Pontiff (2016), Does Academic Research Destroy Stock Return Predictability?, Journal of Finance</a></li>
+    <li><a href="https://ideas.repec.org/p/fgv/eesptd/525.html">Chague, De-Losso &amp; Giovannetti, Day Trading for a Living? (Brazil)</a></li>
+    <li><a href="https://faculty.haas.berkeley.edu/odean/papers/day%20traders/day%20trading%20and%20learning%20110217.pdf">Barber, Lee, Liu &amp; Odean, Do Day Traders Rationally Learn About Their Ability? (Taiwan)</a></li>
+    <li><a href="https://financemagnates.com/forex/analysis/exclusive-only-7-of-300000-prop-trading-accounts-achieved-payouts">Finance Magnates: only 7% of 300,000 prop accounts got payouts (FPFX Tech data)</a></li>
+  </ul>
+  <p class="small">For education only, not financial advice. Simulations use random data and simplified challenge rules.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('edgelab_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('edgelab_'+k,JSON.stringify(v))}catch(e){}}};
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const fmt=(x,d=2)=>(x<0?'−':'')+Math.abs(x).toFixed(d);
+
+/* ---------- Overfitting experiment ---------- */
+const W0=200,IS=950,T=1200;let ov=null;const tally={n:0,is:0,oos:0};
+function sharpe(a,s,e){let m=0,q=0,n=e-s;for(let i=s;i<e;i++)m+=a[i];m/=n;for(let i=s;i<e;i++)q+=(a[i]-m)**2;const sd=Math.sqrt(q/(n-1));return sd?m/sd*Math.sqrt(252):0}
+function runOverfit(N){
+  const r=new Float64Array(T),p=new Float64Array(T),cs=new Float64Array(T+1);
+  let acc=0;for(let i=0;i<T;i++){r[i]=randn()*0.01;acc+=r[i];p[i]=acc;cs[i+1]=cs[i]+acc}
+  const ma=(k,t)=>(cs[t+1]-cs[t+1-k])/k;
+  let best=null,others=[];
+  for(let s=0;s<N;s++){
+    const f=2+(Math.random()*28|0),sl=Math.min(W0,f+5+(Math.random()*150|0)),d=Math.random()<.5?1:-1;
+    const sr=new Float64Array(T);
+    for(let t=W0;t<T;t++){const pos=(ma(f,t-1)>ma(sl,t-1)?1:-1)*d;sr[t]=pos*r[t]}
+    const shIs=sharpe(sr,W0,IS);
+    const cand={sr,shIs};
+    if(!best||shIs>best.shIs){if(best&&others.length<40)others.push(best);best=cand}else if(others.length<40)others.push(cand);
+  }
+  const curve=sr=>{const c=[];let a=0;for(let t=W0;t<T;t++){a+=sr[t];if((t-W0)%4===0||t===T-1)c.push([t,(Math.exp(a)-1)*100])}return c};
+  best.shOos=sharpe(best.sr,IS,T);
+  ov={best:curve(best.sr),others:others.map(o=>curve(o.sr)),shIs:best.shIs,shOos:best.shOos,N};
+  tally.n++;tally.is+=best.shIs;tally.oos+=best.shOos;
+  $('kIs').textContent=fmt(best.shIs);$('kOos').textContent=fmt(best.shOos);
+  $('tally').textContent=N===1?`With only one strategy tested there's no selection, so the backtest is as honest as the live result. Now slide it up.`:
+   `Picked the best of ${N} by backtest. Across your ${tally.n} run${tally.n>1?'s':''}: average backtest Sharpe ${fmt(tally.is/tally.n)}, average live Sharpe ${fmt(tally.oos/tally.n)}. The edge was never there.`;
+  drawOverfit();
+}
+function drawOverfit(){
+  const s=$('osvg'),Wd=s.clientWidth,H=s.clientHeight;if(!ov||!Wd)return;
+  const all=[ov.best,...ov.others].flat();let lo=Math.min(...all.map(p=>p[1])),hi=Math.max(...all.map(p=>p[1]));const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+  const L=Wd<520?8:44,R=10,Tp=34,B=14;
+  const X=t=>L+(t-W0)/(T-1-W0)*(Wd-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  const path=(c,from,to)=>{const pts=c.filter(p=>p[0]>=from&&p[0]<=to);return pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('')};
+  const xl=X(IS);let g=`<rect x="${xl}" y="${Tp}" width="${Wd-R-xl}" height="${H-Tp-B}" fill="#ffffff" opacity=".06"/>`;
+  g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#c3cdee" stroke-opacity=".35" stroke-dasharray="3 4"/>`;
+  if(Wd>=520)for(const v of [hi-pad,0,lo+pad])g+=`<text x="${L-6}" y="${Y(v)+4}" fill="#c3cdee" font-size="12" text-anchor="end">${Math.round(v)}%</text>`;
+  g+=ov.others.map(c=>`<path d="${path(c,0,T)}" fill="none" stroke="#ffffff" stroke-opacity=".13" stroke-width="1"/>`).join('');
+  g+=`<path d="${path(ov.best,0,IS)}" fill="none" stroke="#e0115f" stroke-width="3"/>`;
+  g+=`<path d="${path(ov.best,IS-4,T)}" fill="none" stroke="#ffffff" stroke-width="3"/>`;
+  g+=`<line x1="${xl}" x2="${xl}" y1="${Tp-6}" y2="${H-B}" stroke="#ffffff" stroke-width="1.5"/>`;
+  g+=`<text x="${L+4}" y="20" fill="#ff8fb5" font-size="13" font-weight="700">Backtest</text>`;
+  g+=`<text x="${xl+6}" y="20" fill="#ffffff" font-size="13" font-weight="700">Live</text>`;
+  s.innerHTML=g;
+}
+const oro=new ResizeObserver(drawOverfit);oro.observe($('osvg'));
+$('nStrat').addEventListener('input',e=>$('nLab').textContent=e.target.value);
+$('nStrat').addEventListener('change',e=>{tally.n=0;tally.is=0;tally.oos=0;runOverfit(+e.target.value)});
+$('rerun').addEventListener('click',()=>runOverfit(+$('nStrat').value));
+runOverfit(200);
+
+/* ---------- Lessons progress ---------- */
+const done=store.get('lessons',{});
+document.querySelectorAll('details.les[data-k^="l"]').forEach(d=>{const k=d.dataset.k,cb=d.querySelector('.mark input');cb.checked=!!done[k];d.classList.toggle('done',!!done[k]);
+  cb.addEventListener('change',()=>{done[k]=cb.checked;d.classList.toggle('done',cb.checked);store.set('lessons',done);prog()})});
+
+/* ---------- Playbook progress ---------- */
+const pc=store.get('pb',{});const pbBoxes=[...document.querySelectorAll('.chk input')];
+function pbUpdate(){
+  document.querySelectorAll('details.ph').forEach(d=>{const b=[...d.querySelectorAll('.chk input')];d.classList.toggle('done',b.length>0&&b.every(x=>x.checked))});
+  const pct=Math.round(pbBoxes.filter(x=>x.checked).length/pbBoxes.length*100);$('pbBar').style.width=pct+'%';$('pbLab').textContent='Playbook progress: '+pct+'%';prog();
+}
+pbBoxes.forEach(b=>{b.checked=!!pc[b.dataset.c];b.addEventListener('change',()=>{pc[b.dataset.c]=b.checked;store.set('pb',pc);pbUpdate()})});
+$('copyCode').addEventListener('click',async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('code').textContent);b.textContent='Copied'}catch(err){const r=document.createRange();r.selectNodeContents($('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: copy it'}setTimeout(()=>b.textContent='Copy code',2000)});
+
+/* ---------- Course ---------- */
+const cdone=store.get('course',{});
+document.querySelectorAll('details.cr').forEach(d=>{const k=d.dataset.k,cb=d.querySelector('.mark input');cb.checked=!!cdone[k];d.classList.toggle('done',!!cdone[k]);
+  cb.addEventListener('change',()=>{cdone[k]=cb.checked;d.classList.toggle('done',cb.checked);store.set('course',cdone);prog()})});
+document.querySelectorAll('button.cp').forEach(b=>b.addEventListener('click',async()=>{const el=$(b.dataset.t);try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1800)}));
+const PT=[
+ ['Price is trending strongly','Trend',[['20-bar regression slope ÷ ATR(14)','Direction and strength, comparable across volatility regimes.'],['% of last 20 closes above the 20-bar mean','How persistent the move is.'],['(close − 50-bar mean) ÷ ATR','How far price has travelled from equilibrium.']]],
+ ['Market is coiling / compressed','Volatility',[['10-bar range ÷ 100-bar average range','Below ~0.5 means unusually tight.'],['ATR(5) ÷ ATR(50)','Short-term vs. long-term volatility.'],['Bollinger band width percentile (250 bars)','Where today\'s width ranks in its own history.']]],
+ ['Big rejection wick at a level','Candle shape + location',[['Upper wick ÷ bar range','0 to 1; near 1 = strong rejection.'],['(prior-day high − bar high) ÷ ATR','Is the wick actually at the level?'],['Volume ÷ average volume at this time of day','Was there real participation?']]],
+ ['Price looks overextended','Momentum / extension',[['(close − 20-bar mean) ÷ 20-bar std (z-score)','Above +2 or below −2 = stretched.'],['Count of consecutive up/down closes','Run length.'],['RSI(14) percentile over 250 bars','Extension relative to this market\'s own history.']]],
+ ['Aggressive buyers stepping in','Volume / order flow',[['Bar delta ÷ bar volume','Share of volume that lifted the offer; needs trade data.'],['Count of trades above a large-size threshold','Big-player activity.'],['Cumulative delta change over 5 bars ÷ volume','Sustained pressure, not one print.']]],
+ ['"It always moves at the open"','Time / calendar',[['Minutes since regular session open','Lets the data show when effects happen.'],['Day-of-week as a category','Weekly seasonality.'],['Flag: scheduled news day (CPI, FOMC)','Separates news-driven behaviour.']]]];
+$('pat').innerHTML=PT.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+const patShow=()=>{const p=PT[+$('pat').value];$('patOut').innerHTML=`<p class="small">Category: <b>${p[1]}</b>. Candidate features:</p><ul class="feat">${p[2].map(f=>`<li><code>${f[0]}</code><br><span class="small">${f[1]}</span></li>`).join('')}</ul>`};
+$('pat').addEventListener('change',patShow);patShow();
+
+/* ---------- Feature lab ---------- */
+function featLab(){
+  const T=20000,r=new Float64Array(T+10),reg=new Uint8Array(T+10);let hi=false;
+  for(let t=0;t<T+10;t++){if(Math.random()<.005)hi=!hi;reg[t]=hi;r[t]=randn()*(hi?1.5:.5)}
+  const ev=[];let s=0,q=0;for(let k=0;k<20;k++){s+=r[k];q+=r[k]*r[k]}
+  for(let t=20;t<T;t++){const sd=Math.sqrt(Math.max(q/20-(s/20)**2,1e-9));
+    if(r[t]<-2.2*sd){ev.push([t,sd>.9]);const d=reg[t]?-.08:.2;for(let k=1;k<=5;k++)r[t+k]+=d}
+    s+=r[t]-r[t-20];q+=r[t]*r[t]-r[t-20]*r[t-20]}
+  const f=t=>r[t+1]+r[t+2]+r[t+3]+r[t+4]+r[t+5];
+  const st=a=>{const n=a.length;if(n<2)return[0,0,n];const m=a.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(n-1));return[m,m/(sd/Math.sqrt(n)),n]};
+  const all=[];for(let t=20;t<T;t+=5)all.push(f(t));
+  const R=[['Every candle',st(all)],['Events only (sharp drops)',st(ev.map(e=>f(e[0])))],['Events in calm markets',st(ev.filter(e=>!e[1]).map(e=>f(e[0])))],['Events in wild markets',st(ev.filter(e=>e[1]).map(e=>f(e[0])))]];
+  const mx=Math.max(...R.map(x=>Math.abs(x[1][0])),.01);
+  $('flRows').innerHTML=R.map(([l,[m,t,n]])=>`<div class="row"><span>${l}</span><div class="bar"><i class="${m<0?'neg':''}" style="width:${Math.abs(m)/mx*100}%"></i></div><b>${m>=0?'+':'−'}${Math.abs(m).toFixed(2)}% · t ${t.toFixed(1)} · n ${n}</b></div>`).join('');
+  $('flMsg').textContent='Every candle: the effect is diluted to nothing. Events only: a signal appears. Split by context (measured volatility): one regime wins, the other loses. That is modules 3 and 4 in one picture.';
+}
+$('flNew').addEventListener('click',featLab);featLab();
+
+/* ---------- Trade lab ---------- */
+let TL=null;
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/)[0]||'';const d=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],f='',qt=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(qt){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else qt=false}else f+=c;continue}
+    if(c==='"')qt=true;else if(c===d){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row);row=[]}else f+=c}
+  row.push(f);if(row.some(x=>x.trim()))rows.push(row);return{rows,d}}
+const num=(s,d)=>{if(s==null)return NaN;s=String(s).trim().replace(/[−–]/g,'-').replace(/[$€£\s]/g,'');if(d===';'&&s.includes(','))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');s=s.replace(/^\((.*)\)$/,'-$1');return s===''?NaN:+s};
+const pDate=s=>{if(!s)return null;s=String(s).trim();if(/^\d{4}-\d{2}-\d{2} \d/.test(s))s=s.replace(' ','T');else if(/^\d{4}-\d{2}-\d{2}$/.test(s))s+='T00:00';const d=new Date(s);return isNaN(d)?null:d};
+const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tlLoad(text){
+  const {rows,d}=parseCSV(text);if(rows.length<3){$('tlOut').innerHTML='<p class="empty">Need a header row and at least two trades.</p>';return}
+  const head=rows[0].map(h=>h.trim()),body=rows.slice(1);
+  const pi=head.findIndex(h=>/(p&l|pnl|profit|net|return|\bpl\b)/i.test(h)&&!/cum|%|percent|run-?up|drawdown/i.test(h));
+  const ti=head.findIndex(h=>/^type$/i.test(h)),di=head.findIndex(h=>/date|time/i.test(h));
+  TL={head,body,d,ti,di};
+  $('tlPnl').innerHTML=head.map((h,i)=>`<option value="${i}" ${i===pi?'selected':''}>${escH(h)}</option>`).join('');
+  const ctx=head.map((h,i)=>i).filter(i=>i!==pi&&i!==di&&i!==ti&&!/trade\s*#|^#$|^id$|cum|price|contracts|qty|return|pct/i.test(head[i]));
+  $('tlGroup').innerHTML=(di>=0?'<option value="h">Hour of day</option><option value="w">Weekday</option>':'')+ctx.map(i=>`<option value="${i}">${escH(head[i])}</option>`).join('')+'<option value="q">Time order (5 blocks)</option>';
+  if(ctx.length)$('tlGroup').value=String(ctx[0]);
+  tlRun();
+}
+function tlTrades(){
+  const {body,d,ti,di}=TL,pi=+$('tlPnl').value;let rs=body;
+  if(ti>=0&&rs.some(r=>/exit/i.test(r[ti]||'')))rs=rs.filter(r=>/exit/i.test(r[ti]||''));
+  let tr=rs.map(r=>({p:num(r[pi],d),t:di>=0?pDate(r[di]):null,r})).filter(x=>isFinite(x.p));
+  if(tr.length&&tr.every(x=>x.t))tr.sort((a,b)=>a.t-b.t);return tr}
+function tlRun(){
+  if(!TL)return;const tr=tlTrades(),n=tr.length;if(n<2){$('tlOut').innerHTML='<p class="empty">No numeric P&amp;L values found in that column. Pick another column.</p>';return}
+  const ps=tr.map(x=>x.p),sum=ps.reduce((a,b)=>a+b,0),m=sum/n,sd=Math.sqrt(ps.reduce((a,b)=>a+(b-m)**2,0)/(n-1)),w=ps.filter(p=>p>0),l=ps.filter(p=>p<0);
+  const pf=l.length?w.reduce((a,b)=>a+b,0)/Math.abs(l.reduce((a,b)=>a+b,0)):Infinity,t=sd?m/(sd/Math.sqrt(n)):0;
+  let eq=0,pk=0,dd=0;const curve=[0];for(const p of ps){eq+=p;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq);curve.push(eq)}
+  const money=v=>(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
+  // breakdown
+  const g=$('tlGroup').value,{d}=TL;let groups=new Map(),order=[];
+  const add=(k,p)=>{if(!groups.has(k)){groups.set(k,[]);order.push(k)}groups.get(k).push(p)};
+  if(g==='h'){tr.forEach(x=>x.t&&add(String(x.t.getHours()).padStart(2,'0')+':00',x.p));order.sort()}
+  else if(g==='w'){const W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];tr.forEach(x=>x.t&&add(x.t.getDay(),x.p));order.sort();order=order.map(k=>{const v=groups.get(k);groups.delete(k);groups.set(W[k],v);return W[k]})}
+  else if(g==='q'){tr.forEach((x,i)=>add('Block '+(Math.floor(i/n*5)+1),x.p))}
+  else{const ci=+g,vals=tr.map(x=>num(x.r[ci],d));
+    if(vals.filter(isFinite).length>=n*.8){const s=vals.filter(isFinite).slice().sort((a,b)=>a-b),qs=[1,2,3,4].map(k=>s[Math.floor(k*s.length/5)]);
+      const lab=['Q1 lowest','Q2','Q3','Q4','Q5 highest'];tr.forEach((x,i)=>{const v=vals[i];if(!isFinite(v))return;let b=qs.findIndex(q=>v<q);if(b<0)b=4;add(b,x.p)});order.sort();
+      order=order.map(b=>{const v=groups.get(b),lo=b?qs[b-1]:s[0],hi=b<4?qs[b]:s[s.length-1];const k=`${lab[b]} (${+lo.toFixed(2)}–${+hi.toFixed(2)})`;groups.delete(b);groups.set(k,v);return k})}
+    else{tr.forEach(x=>add(String(x.r[ci]).trim()||'(blank)',x.p));order=order.slice(0,12)}}
+  const gs=order.map(k=>{const a=groups.get(k)||[],s=a.reduce((x,y)=>x+y,0);return{k,n:a.length,w:a.filter(p=>p>0).length/Math.max(a.length,1),avg:s/Math.max(a.length,1),s}});
+  const mx=Math.max(...gs.map(x=>Math.abs(x.avg)),1);
+  // challenge bootstrap
+  const tg=Math.max(1,+$('tlTgt').value||3000),lim=Math.max(1,+$('tlDD').value||2000);let pass=0;
+  for(let a=0;a<2000;a++){let e=0;for(let k=0;k<500;k++){e+=ps[Math.random()*n|0];if(e>=tg){pass++;break}if(e<=-lim)break}}
+  const zero=lim/(lim+tg);
+  $('tlOut').innerHTML=`<div class="kp"><div><span>Trades</span><b>${n}</b></div><div><span>Win rate</span><b>${(w.length/n*100).toFixed(1)}%</b></div><div><span>Avg / trade</span><b>${money(m)}</b></div><div><span>Profit factor</span><b>${isFinite(pf)?pf.toFixed(2):'∞'}</b></div><div><span>Total</span><b>${money(sum)}</b></div><div><span>Max drawdown</span><b>${money(-dd)}</b></div><div><span>t-stat</span><b>${t.toFixed(2)}</b></div><div><span>Challenge pass</span><b>${(pass/20).toFixed(0)}%</b></div></div>
+   <div class="fig" id="tlFig"><svg id="tlSvg" role="img" aria-label="Equity curve of the trades"></svg></div>
+   <p class="small">Challenge pass: 2,000 random reorderings of your trades (with replacement) against a ${money(tg)} target and ${money(lim)} loss limit. A zero-edge trader would pass about ${(zero*100).toFixed(0)}% of the time before costs; beat that clearly.</p>
+   <h3 style="margin:18px 0 6px;font-size:18px">Breakdown: ${escH($('tlGroup').selectedOptions[0]?.textContent||'')}</h3>
+   <div class="tbl"><table class="stack"><thead><tr><th>Group</th><th class="n">Trades</th><th class="n">Win %</th><th class="n">Avg</th><th>Avg P&amp;L</th><th class="n">Total</th></tr></thead><tbody>${gs.map(x=>`<tr><td>${escH(x.k)}</td><td class="n">${x.n}</td><td class="n">${(x.w*100).toFixed(0)}%</td><td class="n">${money(x.avg)}</td><td><div class="bar"><i class="${x.avg<0?'neg':''}" style="width:${Math.abs(x.avg)/mx*100}%"></i></div></td><td class="n">${money(x.s)}</td></tr>`).join('')}</tbody></table></div>
+   <p class="small">${gs.some(x=>x.n<30)?'Some groups have fewer than 30 trades: treat their numbers as noise. ':''}A context split that you chose after looking at results counts as extra variants in the scorecard.</p>
+   <div class="btns"><button id="tlToSc">Send trade count to scorecard</button></div>
+   <p class="small">${t<2?'The t-stat is below 2: this could easily be luck.':t<3?'t-stat between 2 and 3: interesting, not proven.':'t-stat above 3: strong in-sample evidence; still confirm out-of-sample.'}</p>`;
+  tlCurve=curve;drawTL();
+  $('tlToSc').addEventListener('click',()=>{$('scT').value=n;score();location.hash='scorecard'});
+}
+let tlCurve=null;
+function drawTL(){const s=$('tlSvg');if(!s||!tlCurve)return;const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+  const lo=Math.min(...tlCurve),hi=Math.max(...tlCurve),pad=(hi-lo)*.08||1,L=8,R=8,X=i=>L+i/(tlCurve.length-1)*(Wd-L-R),Y=v=>8+(hi+pad-v)/(hi-lo+2*pad)*(H-16);
+  s.innerHTML=`<line x1="${L}" x2="${Wd-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/><path d="${tlCurve.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--blue2)" stroke-width="2.5"/><text x="${L+4}" y="20" font-size="12" font-weight="700" fill="var(--mute)">Cumulative P&amp;L</text>`}
+new ResizeObserver(drawTL).observe($('tlOut'));
+function sampleTrades(){const pad=n=>String(n).padStart(2,'0'),L=['Trade #,Date/Time,Profit USD,ATR percentile,Minutes since open'];let d=new Date(2024,0,2);
+  for(let i=1;i<=320;i++){d=new Date(d.getTime()+86400000*(Math.random()<.6?1:0));while(d.getDay()===0||d.getDay()===6)d=new Date(d.getTime()+86400000);
+    const mins=Math.floor(Math.random()*390),atr=Math.floor(Math.random()*100),p=Math.round((atr<50?70:-55)+(mins<60?30:0)+randn()*230),tm=570+mins;
+    L.push(`${i},${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(Math.floor(tm/60))}:${pad(tm%60)},${p},${atr},${mins}`)}
+  return L.join('\n')}
+$('tlSample').addEventListener('click',()=>{$('tlText').value=sampleTrades();tlLoad($('tlText').value)});
+$('tlRun').addEventListener('click',()=>tlLoad($('tlText').value));
+$('tlFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('tlText').value=rd.result;tlLoad(rd.result)};rd.readAsText(f)});
+['tlPnl','tlGroup','tlTgt','tlDD'].forEach(id=>$(id).addEventListener('change',tlRun));
+
+/* ---------- Research lab (free QuantPad workflow) ---------- */
+const RL={B:null,F:null,variants:new Set(),vaultKey:null,last:null};
+const pad2=n=>String(n).padStart(2,'0');
+const fmtT=t=>t?`${t.getFullYear()}-${pad2(t.getMonth()+1)}-${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`:'';
+function rlParse(text){
+  const {rows,d}=parseCSV(text);if(rows.length<50)return'Need at least 50 rows of price bars.';
+  const h=rows[0].map(x=>x.trim().toLowerCase()),fi=re=>h.findIndex(x=>re.test(x));
+  const ti=fi(/^(date|time|datetime|timestamp|ts_event|ts|gmt time|local time)/),oi=fi(/^open$/),hi=fi(/^high$/),li=fi(/^low$/),ci0=fi(/^(close|last|price)$/),ai=fi(/adj/),vi=fi(/^vol/);
+  const ci=ci0>=0?ci0:ai;if(ci<0)return'No close/price column found. Expected headers like Date, Open, High, Low, Close.';
+  const pT=s=>{s=String(s??'').trim();if(/^\d+(\.\d+)?$/.test(s)){let n=+s;if(n>1e17)n/=1e6;else if(n>1e14)n/=1e3;else if(n<1e11)n*=1000;return new Date(n)}return pDate(s)};
+  let B=rows.slice(1).map(r=>{const c=num(r[ci],d);return{t:ti>=0?pT(r[ti]):null,o:oi>=0?num(r[oi],d):c,h:hi>=0?num(r[hi],d):c,l:li>=0?num(r[li],d):c,c,v:vi>=0?num(r[vi],d):NaN}}).filter(b=>isFinite(b.c)&&b.c>0&&isFinite(b.o)&&isFinite(b.h)&&isFinite(b.l));
+  if(B.length&&B.every(b=>b.t))B.sort((a,b)=>a.t-b.t);
+  if(B.length<320)return`Only ${B.length} usable bars; need at least 320 (warm-up uses ~280).`;
+  return B}
+function rlFeat(B){
+  const n=B.length,c=B.map(b=>b.c),ret=new Float64Array(n),rng=new Float64Array(n),sd=new Float64Array(n),vp=new Float64Array(n).fill(NaN),ar20=new Float64Array(n),z=new Float64Array(n),tr=new Int8Array(n),comp=new Float64Array(n);
+  for(let i=1;i<n;i++){ret[i]=c[i]/c[i-1]-1;rng[i]=(B[i].h-B[i].l)/c[i]}
+  for(let i=20;i<n;i++){let s=0,q=0;for(let k=i-19;k<=i;k++){s+=ret[k];q+=ret[k]*ret[k]}sd[i]=Math.sqrt(Math.max(q/20-(s/20)**2,0));
+    let a=0;for(let k=i-20;k<i;k++)a+=rng[k];ar20[i]=a/20;
+    let m=0,mq=0;for(let k=i-19;k<=i;k++){m+=c[k];mq+=c[k]*c[k]}m/=20;const sc=Math.sqrt(Math.max(mq/20-m*m,0));z[i]=sc?(c[i]-m)/sc:0}
+  for(let i=50;i<n;i++){let m=0;for(let k=i-49;k<=i;k++)m+=c[k];tr[i]=c[i]>m/50?1:-1}
+  for(let i=100;i<n;i++){let hh=-Infinity,ll=Infinity;for(let k=i-9;k<=i;k++){hh=Math.max(hh,B[k].h);ll=Math.min(ll,B[k].l)}let a=0;for(let k=i-99;k<=i;k++)a+=rng[k];comp[i]=((hh-ll)/c[i])/(10*a/100||1)}
+  for(let i=270;i<n;i++){let lt=0;for(let k=i-250;k<i;k++)if(sd[k]<sd[i])lt++;vp[i]=lt/250*100}
+  return{n,c,ret,rng,sd,vp,ar20,z,tr,comp}}
+function rlSampleCSV(){
+  const L=['Date,Open,High,Low,Close,Volume'];let d=new Date(2025,0,2),px=20000,hi=false;const r=[];
+  const days=84,per=78,N=days*per;const ret=new Float64Array(N+20),reg=new Uint8Array(N+20);
+  for(let i=0;i<N+20;i++){if(Math.random()<.004)hi=!hi;reg[i]=hi;ret[i]=randn()*(hi?.0018:.0006)}
+  let s=0,q=0;for(let i=0;i<20;i++){s+=ret[i];q+=ret[i]**2}
+  for(let i=20;i<N;i++){const sd=Math.sqrt(Math.max(q/20-(s/20)**2,1e-12));if(ret[i]<-2*sd){const dr=reg[i]?-.00025:.0005;for(let k=1;k<=6;k++)ret[i+k]+=dr}s+=ret[i]-ret[i-20];q+=ret[i]**2-ret[i-20]**2}
+  let i=0;for(let day=0;day<days;day++){while(d.getDay()===0||d.getDay()===6)d=new Date(d.getTime()+864e5);
+    for(let b=0;b<per;b++,i++){const o=px,c=o*(1+ret[i]),sg=reg[i]?.0018:.0006,h=Math.max(o,c)*(1+Math.abs(randn())*sg/3),l=Math.min(o,c)*(1-Math.abs(randn())*sg/3);px=c;const m=570+b*5;
+      L.push(`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(Math.floor(m/60))}:${pad2(m%60)},${o.toFixed(2)},${h.toFixed(2)},${l.toFixed(2)},${c.toFixed(2)},${Math.round(800+Math.random()*1200)}`)}
+    d=new Date(d.getTime()+864e5)}
+  return L.join('\n')}
+function rlLoad(text){const B=rlParse(text);if(typeof B==='string'){$('rlInfo').textContent=B;RL.B=null;return}
+  RL.B=B;RL.F=rlFeat(B);RL.variants.clear();RL.vaultKey=null;const t0=B[0].t,t1=B[B.length-1].t;
+  $('rlInfo').textContent=`${B.length.toLocaleString('en-US')} bars loaded${t0?` · ${fmtT(t0).slice(0,10)} to ${fmtT(t1).slice(0,10)}`:''}. In-sample: first ${Math.floor(B.length*.7).toLocaleString('en-US')} bars.`;rlRun()}
+function rlSet(){return{ev:$('rlEv').value,k:+$('rlK').value||2,N:Math.max(5,Math.round(+$('rlN').value||20)),H:Math.max(1,Math.round(+$('rlH').value||6)),dir:+$('rlDir').value,ctx:$('rlCtx').value,filt:$('rlFilt').value,cost:Math.max(0,+$('rlCost').value||0),not:Math.max(1,+$('rlNot').value||20000)}}
+function rlEvents(S,from,to){const {B}=RL,F=RL.F,out=[];let last=-1e9;
+  for(let i=Math.max(from,280);i<to;i++){if(i-last<=S.H)continue;let ok=false;
+    if(S.ev==='drop')ok=F.ret[i]<-S.k*F.sd[i-1];else if(S.ev==='rise')ok=F.ret[i]>S.k*F.sd[i-1];
+    else if(S.ev==='vx')ok=F.rng[i]>S.k*F.ar20[i];
+    else{let m=S.ev==='bo'?-Infinity:Infinity,mp=m;for(let k=i-S.N;k<i;k++){const v=S.ev==='bo'?B[k].h:B[k].l;m=S.ev==='bo'?Math.max(m,v):Math.min(m,v)}for(let k=i-S.N-1;k<i-1;k++){const v=S.ev==='bo'?B[k].h:B[k].l;mp=S.ev==='bo'?Math.max(mp,v):Math.min(mp,v)}
+      ok=S.ev==='bo'?(B[i].c>m&&B[i-1].c<=mp):(B[i].c<m&&B[i-1].c>=mp)}
+    if(ok){out.push(i);last=i}}return out}
+const rlFwd=(i,H)=>RL.B[i+H].c/RL.B[i+1].o-1;
+function rlCtxVal(S,i){const F=RL.F,t=RL.B[i].t;switch(S.ctx){case'vol':return F.vp[i];case'z':return F.z[i];case'comp':return F.comp[i];case'trend':return F.tr[i]>0?'Above 50-bar mean':'Below 50-bar mean';case'hour':return t?pad2(t.getHours())+':00':'n/a';case'wday':return t?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()]:'n/a'}}
+function rlBucketer(S,isEv){const numeric=['vol','z','comp'].includes(S.ctx);
+  if(!numeric){const labs=[...new Set(isEv.map(i=>rlCtxVal(S,i)))].sort();return{labs,of:i=>rlCtxVal(S,i)}}
+  const v=isEv.map(i=>rlCtxVal(S,i)).filter(isFinite).sort((a,b)=>a-b);if(v.length<5)return{labs:['All'],of:()=>'All'};
+  const q=[1,2,3,4].map(k=>v[Math.floor(k*v.length/5)]),dp=S.ctx==='vol'?0:2,nm=['Q1 low','Q2','Q3','Q4','Q5 high'];
+  const labs=nm.map((x,b)=>`${x} (${(b?q[b-1]:v[0]).toFixed(dp)}–${(b<4?q[b]:v[v.length-1]).toFixed(dp)})`);
+  return{labs,of:i=>{const x=rlCtxVal(S,i);if(!isFinite(x))return null;let b=q.findIndex(t=>x<t);return labs[b<0?4:b]}}}
+const stt=a=>{const n=a.length;if(n<2)return{m:n?a[0]:0,t:0,n,w:n?+(a[0]>0):0};const m=a.reduce((x,y)=>x+y,0)/n,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(n-1));return{m,t:sd?m/(sd/Math.sqrt(n)):0,n,w:a.filter(x=>x>0).length/n}};
+function rlTrades(S,evs,bk){return evs.filter(i=>!S.filt||bk.of(i)===S.filt).map(i=>{const r=S.dir*rlFwd(i,S.H)-S.cost/100;return{i,r,usd:r*S.not}})}
+function rlRun(){
+  if(!RL.B){$('rlOut').innerHTML='<p class="empty">Load the sample market or your own prices, then run.</p>';return}
+  const S=rlSet(),n=RL.B.length,split=Math.floor(n*.7),key=JSON.stringify(S);RL.variants.add(key);
+  const isEv=rlEvents(S,280,split-S.H-1),bk=rlBucketer(S,isEv);
+  const fsel=$('rlFilt'),cur=S.filt;fsel.innerHTML='<option value="">Any (no filter)</option>'+bk.labs.map(l=>`<option ${l===cur?'selected':''}>${escH(l)}</option>`).join('');if(cur&&!bk.labs.includes(cur)){S.filt='';fsel.value=''}
+  const base=[];for(let i=280;i<split-S.H-1;i+=S.H)base.push(S.dir*rlFwd(i,S.H));
+  const evR=isEv.map(i=>S.dir*rlFwd(i,S.H)),sb=stt(base),se=stt(evR);
+  const groups=bk.labs.map(l=>{const a=isEv.filter(i=>bk.of(i)===l).map(i=>S.dir*rlFwd(i,S.H));return{l,...stt(a)}});
+  const tr=rlTrades(S,isEv,bk),ts=stt(tr.map(x=>x.r));let eq=0,pk=0,dd=0;const curve=[0];tr.forEach(x=>{eq+=x.usd;pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq);curve.push(eq)});
+  RL.last={S,tr,bk,split,key};
+  const pct=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(3)+'%',money=v=>(v<0?'−$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
+  const mx=Math.max(...groups.map(g=>Math.abs(g.m)),Math.abs(sb.m),Math.abs(se.m),1e-9);
+  const bar=(lab,s)=>`<div class="row"><span>${escH(lab)}</span><div class="bar"><i class="${s.m<0?'neg':''}" style="width:${Math.abs(s.m)/mx*100}%"></i></div><b>${pct(s.m)} · t ${s.t.toFixed(1)} · n ${s.n}</b></div>`;
+  const vaultSeen=RL.vaultKey&&RL.vaultKey!==key;
+  $('rlOut').innerHTML=`<h3 style="font-size:18px">In-sample results</h3><p class="small">Average return over the next ${S.H} bars, entering at the next bar's open, in the trade direction.</p>
+   <div class="rows">${bar('Every bar (baseline)',sb)}${bar('At events only',se)}</div>
+   <h3 style="font-size:16px;margin-top:14px">By context</h3><div class="rows">${groups.map(g=>bar(g.l,g)).join('')}</div>
+   ${groups.some(g=>g.n<30)?'<p class="small">Buckets under 30 events are mostly noise.</p>':''}
+   <h3 style="font-size:16px;margin-top:14px">Strategy backtest${S.filt?` (filter: ${escH(S.filt)})`:''}</h3>
+   <div class="kp"><div><span>Trades</span><b>${ts.n}</b></div><div><span>Win rate</span><b>${(ts.w*100).toFixed(0)}%</b></div><div><span>Avg / trade</span><b>${pct(ts.m)}</b></div><div><span>t-stat</span><b>${ts.t.toFixed(2)}</b></div><div><span>Total</span><b>${money(eq)}</b></div><div><span>Max DD</span><b>${money(-dd)}</b></div><div><span>Variants tried</span><b>${RL.variants.size}</b></div><div><span>Cost incl.</span><b>${S.cost}%</b></div></div>
+   <div class="fig" id="rlFig"><svg id="rlSvg" role="img" aria-label="In-sample equity curve"></svg></div>
+   <div class="btns"><button id="rlToTL">Send trades to Trade lab</button><button id="rlToSc">Send variants to scorecard</button></div>
+   ${vaultSeen?'<div class="banner">You already opened the vault with different settings. Any result you get after tweaking is no longer a true out-of-sample test.</div>':''}
+   <div class="vault ${RL.vaultKey===key?'open':''}" id="rlVault">${RL.vaultKey===key?rlVaultHTML(S,bk,split,pct,money):`<b>Out-of-sample vault (last 30%)</b><p class="small">Open it once, when you're done tweaking. Write down your pass criteria first.</p><button id="rlOpen">Open the vault</button>`}</div>`;
+  rlCurve=curve;drawRL();
+  $('rlToTL').addEventListener('click',()=>rlSend(false));$('rlToSc').addEventListener('click',()=>{$('scN').value=RL.variants.size;$('scT').value=ts.n;score();location.hash='scorecard'});
+  const ob=$('rlOpen');if(ob)ob.addEventListener('click',()=>{RL.vaultKey=key;rlRun()});
+  const ot=$('rlToTL2');if(ot)ot.addEventListener('click',()=>rlSend(true));
+}
+function rlVaultHTML(S,bk,split,pct,money){const n=RL.B.length,ev=rlEvents(S,split,n-S.H-2),tr=rlTrades(S,ev,bk),s=stt(tr.map(x=>x.r)),tot=tr.reduce((a,x)=>a+x.usd,0),is=stt(RL.last.tr.map(x=>x.r));
+  const ok=s.n>=10&&s.m>0&&s.m>=is.m*.5;RL.last.oos=tr;
+  return`<b>Out-of-sample result</b><div class="kp" style="margin-top:8px"><div><span>Trades</span><b>${s.n}</b></div><div><span>Win rate</span><b>${(s.w*100).toFixed(0)}%</b></div><div><span>Avg / trade</span><b>${pct(s.m)}</b></div><div><span>Total</span><b>${money(tot)}</b></div></div>
+  <p>${ok?'Held up: positive and at least half the in-sample average. Next step is paper trading (Playbook phase 7).':'Did not hold up (fewer than 10 trades, negative, or less than half the in-sample edge). By the rules, this idea is done; log it and move on.'}</p><button id="rlToTL2">Send in-sample + out-of-sample trades to Trade lab</button>`}
+function rlSend(all){const L=RL.last;if(!L)return;const ctxName=$('rlCtx').selectedOptions[0].textContent;
+  const rows=[...L.tr.map(x=>[x,'in-sample']),...(all&&L.oos?L.oos.map(x=>[x,'out-of-sample']):[])];
+  const csv=['Date/Time,Profit USD,Return pct,Sample,Vol percentile,Trend,Z-score,Hour,"'+ctxName.replace(/"/g,'')+'"'].concat(rows.map(([x,smp])=>{const i=x.i,F=RL.F,t=RL.B[i+1].t;return[fmtT(t)||('bar '+(i+1)),x.usd.toFixed(2),(x.r*100).toFixed(4),smp,isFinite(F.vp[i])?F.vp[i].toFixed(0):'',F.tr[i]>0?'Above':'Below',F.z[i].toFixed(2),t?pad2(t.getHours()):'','"'+String(L.bk.of(i)??'').replace(/"/g,'')+'"'].join(',')})).join('\n');
+  $('tlText').value=csv;tlLoad(csv);location.hash='tradelab'}
+let rlCurve=null;
+function drawRL(){const s=$('rlSvg');if(!s||!rlCurve)return;const Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+  const lo=Math.min(...rlCurve),hi=Math.max(...rlCurve),pd=(hi-lo)*.08||1,X=i=>8+i/Math.max(rlCurve.length-1,1)*(Wd-16),Y=v=>8+(hi+pd-v)/(hi-lo+2*pd)*(H-16);
+  s.innerHTML=`<line x1="8" x2="${Wd-8}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/><path d="${rlCurve.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')}" fill="none" stroke="var(--blue2)" stroke-width="2.5"/><text x="12" y="20" font-size="12" font-weight="700" fill="var(--mute)">In-sample equity ($)</text>`}
+new ResizeObserver(drawRL).observe($('rlOut'));
+$('rlSample').addEventListener('click',()=>{const t=rlSampleCSV();$('rlText').value=t.split('\n').slice(0,40).join('\n')+'\n… (sample market, '+(t.split('\n').length-1)+' bars)';rlLoad(t)});
+$('rlFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const t=String(rd.result);$('rlText').value=t.split('\n').slice(0,40).join('\n')+(t.split('\n').length>40?'\n…':'');rlLoad(t)};rd.readAsText(f)});
+$('rlText').addEventListener('change',()=>{const t=$('rlText').value;if(!t.includes('…'))rlLoad(t)});
+$('rlRun').addEventListener('click',()=>{const t=$('rlText').value;if(!RL.B&&t&&!t.includes('…'))rlLoad(t);else rlRun()});
+
+/* ---------- Strategy scorecard ---------- */
+const Phi=x=>{const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return x>=0?(1+y)/2:(1-y)/2};
+const Zinv=p=>4.91*(p**.14-(1-p)**.14);
+const SC=[{k:'sr',l:'Backtest Sharpe (annual)',min:0,max:4,st:.05,v:1.6},{k:'oos',l:'Out-of-sample Sharpe',min:-1,max:4,st:.05,v:.7},{k:'yr',l:'Years of in-sample data',min:1,max:30,st:1,v:8}];
+const TK=[['cost','Still profitable with costs doubled'],['plat','Neighbouring parameters also work (plateau)'],['reg','Works across sub-periods and related markets'],['top','Profitable after removing the top 5 trades'],['why','I can name who is on the other side and why']];
+const sv=store.get('sc',{sr:1.6,oos:.7,yr:8,n:50,t:240,cost:true,plat:true,reg:false,top:true,why:false});
+$('scCtl').innerHTML=SC.map(c=>`<div class="ctl"><label for="s_${c.k}">${c.l}</label><output id="sv_${c.k}"></output><input id="s_${c.k}" type="range" min="${c.min}" max="${c.max}" step="${c.st}"></div>`).join('');
+$('scTicks').innerHTML=TK.map(([k,l])=>`<label><input type="checkbox" id="t_${k}"> ${l}</label>`).join('');
+SC.forEach(c=>{$('s_'+c.k).value=sv[c.k]});$('scN').value=sv.n;$('scT').value=sv.t;TK.forEach(([k])=>$('t_'+k).checked=!!sv[k]);
+function score(){
+  SC.forEach(c=>{sv[c.k]=+$('s_'+c.k).value;$('sv_'+c.k).textContent=c.k==='yr'?sv[c.k]+' yrs':fmt(sv[c.k])});
+  sv.n=Math.max(1,Math.round(+$('scN').value||1));sv.t=Math.max(1,Math.round(+$('scT').value||1));TK.forEach(([k])=>sv[k]=$('t_'+k).checked);store.set('sc',sv);
+  const g=.5772,N=sv.n,Y=sv.yr,rt=Math.sqrt(Y);
+  const sr0=N<=1?0:((1-g)*Zinv(1-1/N)+g*Zinv(1-1/(N*Math.E)))/rt;
+  const conf=Phi((sv.sr-sr0)*rt),t=sv.sr*rt,ratio=sv.sr>0?sv.oos/sv.sr:0;
+  const C=[[t>=3,`t-stat ${t.toFixed(1)} (want ≥ 3 for a new finding)`],[conf>=.95,`Luck-adjusted confidence ${(conf*100).toFixed(0)}% (want ≥ 95%)`],[sv.oos>0&&ratio>=.5,`Out-of-sample keeps ${(ratio*100).toFixed(0)}% of backtest Sharpe (want ≥ 50%)`],[sv.t>=100,`${sv.t.toLocaleString('en-US')} trades (want ≥ 100)`],...TK.map(([k,l])=>[sv[k],l])];
+  const n=C.filter(c=>c[0]).length;
+  $('scChecks').innerHTML=C.map(([ok,l])=>`<li><span class="pill ${ok?'ok':'no'}">${ok?'Pass':'Fail'}</span><span>${l}</span></li>`).join('');
+  const [gr,msg]=n>=8?['Worth incubating','Strong evidence. Move to paper trading (phase 7) and keep expectations below the backtest.']:n>=5?['Promising, not proven','Some real signs, but gaps remain. Fix the failing checks before risking money.']:['Probably luck or overfit','Most checks fail. Kill it, log it in your journal, and move on to the next hypothesis.'];
+  $('scGrade').textContent=`${gr} · ${n}/${C.length}`;$('scMsg').textContent=msg;
+  const mx=Math.max(sv.sr,sr0,.5);$('bYou').style.width=Math.max(0,sv.sr/mx*100)+'%';$('bLuck').style.width=Math.max(0,sr0/mx*100)+'%';$('vYou').textContent=fmt(sv.sr);$('vLuck').textContent=fmt(sr0);
+}
+document.querySelector('.sc').addEventListener('input',score);score();
+
+/* ---------- Idea library ---------- */
+const ID=[
+ ['Trend following (time-series momentum)','Futures / ETFs · weeks to months','Investors under-react to new information, then herd; hedgers pay to shed risk.','Hedgers and late-reacting investors.','Good: low turnover, works on daily data, needs diversified markets.','Long flat or losing stretches in choppy markets; very well known.'],
+ ['Cross-sectional momentum','Stocks · 1–12 months','Winners keep winning for a while as news is priced in slowly.','Investors who sell winners too early and hold losers.','Medium: needs a survivorship-free stock universe.','Sharp "momentum crashes" when markets rebound fast.'],
+ ['Short-term mean reversion','Stocks / ETFs · 1–5 days','You provide liquidity to traders who sold or bought in a hurry and get paid for it.','Impatient or forced traders.','Medium: real but very cost-sensitive.','Small edge per trade; slippage can wipe it out. Catching falling knives in crashes.'],
+ ['Post-earnings drift','Stocks · days to weeks','Prices adjust slowly to earnings surprises.','Investors anchoring on old expectations.','Medium: better in smaller, less-followed stocks.','Decayed strongly in large caps; needs accurate earnings dates.'],
+ ['Calendar and flow effects','Indices / stocks · days','Predictable money flows: month-end rebalancing, index additions, option expiry hedging, tax-loss selling.','Funds that must trade on a schedule.','Good: small capacity suits individuals.','Effects are small and shift as more people exploit them.'],
+ ['Carry','FX / rates / commodities · months','You earn the yield difference for holding risk others want to offload.','Hedgers paying for insurance.','Medium: needs futures or FX access.','Slow gains, sudden crashes in risk-off panics.'],
+ ['Volatility risk premium','Options · days to weeks','Option buyers overpay for protection on average; sellers collect it.','Investors buying insurance.','Risky: easy to start, easy to blow up.','Picking up pennies in front of a steamroller: rare losses can be huge. Always define max loss.'],
+ ['Pairs trading / stat arb','Related stocks or ETFs · days','Prices of closely linked assets drift apart temporarily and revert.','Temporary flows and mispricing.','Hard: heavily competed by funds.','Relationships break permanently (mergers, regime changes).']];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('ideaGrid').innerHTML=ID.map(([n,m,w,o,f,r])=>`<article class="idea"><h3>${esc(n)}</h3><span class="fit">${esc(m)}</span><dl><div><dt>Why it can pay</dt><dd>${esc(w)}</dd></div><div><dt>Other side</dt><dd>${esc(o)}</dd></div><div><dt>Fit for you</dt><dd>${esc(f)}</dd></div><div><dt>Watch out</dt><dd>${esc(r)}</dd></div></dl></article>`).join('');
+
+/* ---------- Challenge simulator ---------- */
+const C=[{k:'p',l:'Win rate',min:20,max:80,st:1,u:'%'},{k:'rr',l:'Reward : risk',min:.5,max:4,st:.1,u:'R',pre:'1 : '},{k:'risk',l:'Risk per trade',min:.25,max:5,st:.25,u:'%'},{k:'cost',l:'Costs per trade',min:0,max:.3,st:.01,u:'R'},{k:'tgt',l:'Profit target',min:4,max:15,st:1,u:'%'},{k:'dd',l:'Max drawdown',min:4,max:15,st:1,u:'%'},{k:'n',l:'Max trades',min:10,max:200,st:5,u:''},{k:'fee',l:'Challenge fee',min:50,max:1000,st:10,u:'$'}];
+const P=[{p:40,rr:1.5,risk:1,cost:.05,tgt:10,dd:10,n:60,fee:500},{p:45,rr:1.6,risk:.75,cost:.05,tgt:10,dd:10,n:120,fee:500},{p:40,rr:1.5,risk:3,cost:.05,tgt:10,dd:10,n:60,fee:500}];
+let cs=store.get('sim',{...P[0]});
+$('ctls').innerHTML=C.map(c=>`<div class="ctl"><label for="c_${c.k}">${c.l}</label><output id="v_${c.k}"></output><input id="c_${c.k}" type="range" min="${c.min}" max="${c.max}" step="${c.st}"></div>`).join('');
+const show=c=>{const v=cs[c.k];$('v_'+c.k).textContent=c.u==='$'?'$'+v:c.k==='rr'?'1 : '+(+v).toFixed(1):c.k==='cost'?(+v).toFixed(2)+'R':v+c.u};
+C.forEach(c=>{const i=$('c_'+c.k);i.value=cs[c.k];show(c);i.addEventListener('input',()=>{cs[c.k]=+i.value;show(c);mark(-1);simLater()})});
+function mark(i){document.querySelectorAll('#presets button').forEach((b,j)=>b.classList.toggle('on',j===i))}
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{cs={...P[+b.dataset.p]};C.forEach(c=>{$('c_'+c.k).value=cs[c.k];show(c)});mark(+b.dataset.p);runChal()}));
+let tmr;function simLater(){clearTimeout(tmr);tmr=setTimeout(runChal,120)}
+let paths=[];
+function runChal(){
+  store.set('sim',cs);
+  const p=cs.p/100,R=cs.risk,win=R*cs.rr-R*cs.cost,loss=-R-R*cs.cost;let pass=0,fail=0;paths=[];
+  for(let a=0;a<3000;a++){let e=0,path=a<25?[0]:null,res=0;
+    for(let t=0;t<cs.n;t++){e+=Math.random()<p?win:loss;if(path)path.push(e);if(e>=cs.tgt){res=1;break}if(e<=-cs.dd){res=-1;break}}
+    if(res===1)pass++;else fail++;if(path)paths.push({path,res});}
+  const E=p*cs.rr-(1-p)-cs.cost,pr=pass/3000,be=(1+cs.cost)/(1+cs.rr)*100;
+  $('oE').textContent=(E>=0?'+':'−')+Math.abs(E).toFixed(2)+'R';
+  $('oP').textContent=(pr*100).toFixed(1)+'%';
+  $('oF').textContent=pr?'$'+Math.round(cs.fee/pr).toLocaleString('en-US'):'∞';
+  let m=E<=0?`<b>No edge.</b> You'd need a ${be.toFixed(0)}% win rate at this reward:risk just to break even. Every pass here is variance, and over 1,000 trades you'd expect to lose about ${Math.abs(E*1000).toFixed(0)}R.`
+   :`<b>Positive edge of ${E.toFixed(2)}R per trade</b> (break-even win rate ${be.toFixed(0)}%). Even so, many attempts fail on drawdown before the edge shows up: small edges need many trades.`;
+  if(cs.risk>=2)m+=` High risk per trade makes passing more of a coin flip. A no-edge trader can "pass" this way, then the funded account blows up the same way.`;
+  $('oMsg').innerHTML=m;drawChal();
+}
+function drawChal(){
+  const s=$('csvg'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd||!paths.length)return;
+  const hi=cs.tgt*1.15,lo=-cs.dd*1.15,maxN=Math.max(...paths.map(p=>p.path.length))-1||1;
+  const L=Wd<520?6:40,R=8,Tp=10,B=10,X=t=>L+t/maxN*(Wd-L-R),Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  const blue=getComputedStyle(document.body).getPropertyValue('--blue2')||'#1b3a8a';
+  let g=`<line x1="${L}" x2="${Wd-R}" y1="${Y(cs.tgt)}" y2="${Y(cs.tgt)}" stroke="currentColor" stroke-width="1.5"/><line x1="${L}" x2="${Wd-R}" y1="${Y(-cs.dd)}" y2="${Y(-cs.dd)}" stroke="#e0115f" stroke-width="1.5"/><line x1="${L}" x2="${Wd-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 4"/>`;
+  g+=paths.map(o=>`<path d="${o.path.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(Math.max(lo,Math.min(hi,v))).toFixed(1)).join('')}" fill="none" stroke="${o.res===1?'currentColor':'#e0115f'}" stroke-opacity="${o.res===1?.8:.35}" stroke-width="1.4"/>`).join('');
+  g+=`<text x="${Wd-R}" y="${Y(cs.tgt)-6}" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">Target +${cs.tgt}%</text><text x="${Wd-R}" y="${Y(-cs.dd)+16}" text-anchor="end" font-size="12" font-weight="700" fill="#e0115f">Fail −${cs.dd}%</text>`;
+  s.style.color='var(--blue2)';s.innerHTML=g;
+}
+const cro=new ResizeObserver(drawChal);cro.observe($('csvg'));
+mark(P.findIndex(x=>C.every(c=>x[c.k]===cs[c.k])));runChal();
+
+/* ---------- Hype vs reality ---------- */
+const CL=[
+ ['My strategy has a 90% win rate.','Win rate says nothing without payoff size. High win rates usually come from tiny targets and wide stops, so one loss erases ten wins. Ask for expectancy and max drawdown instead.'],
+ ['Look at this $40k profit screenshot.','A screenshot is one cherry-picked moment, sometimes from a demo or simulated account. Nobody posts the losing months. A real track record is audited, covers years and shows every trade.'],
+ ['This setup works on any market, any timeframe.','Real edges are specific: a reason, a market, a holding period. "Works everywhere" usually means it was never tested out of sample. And if it were real, teaching it to millions would arbitrage it away.'],
+ ['Get funded with $200k of capital.','You pay a fee to try. In the largest dataset (~300,000 accounts), about 14% passed and about 7% ever received a payout, averaging around 4% of the account size.'],
+ ['Quit your 9–5 in six months.','In Brazil, of people who day traded futures for 300+ days, 97% lost money and only 0.4% earned more than a bank teller\'s wage. Taiwan data shows day traders as a group lost money net of fees every year over 15 years.'],
+ ['Join my Discord / course / signals.','Ask where their income comes from. If selling education and affiliate links pays more than trading, the product is you. Firms with real edges hire quietly and say nothing.'],
+ ['Backtested: +300% a year.','Spectacular backtests are usually overfit, cost-free or look-ahead biased. Run the experiment at the top of this page: the best of hundreds of random strategies always looks amazing in the backtest.'],
+ ['Trading is 90% psychology.','Discipline matters, but only once you have an edge. Perfect discipline on a zero-edge system just loses money slowly and consistently. Edge first, psychology second.']];
+$('claims').innerHTML=CL.map(([c,r])=>`<details class="cl"><summary><span class="tag">Influencer claim</span><q>${c}</q><span class="tap">Tap for reality</span></summary><div class="real"><span class="tag">Reality</span>${r}</div></details>`).join('');
+const FL=['Sells courses, signals or a paid community','Shows profits but never a verified, multi-year track record','Uses prop-firm or broker affiliate links','Lifestyle content: cars, watches, beaches','Promises income or a timeline to quit your job','Can\'t explain who loses money to their edge','Never shows losing trades or drawdowns','"Works on every market and timeframe"'];
+const fs=store.get('flags',[]);
+$('flags').innerHTML=FL.map((f,i)=>`<label><input type="checkbox" data-i="${i}" ${fs.includes(i)?'checked':''}> ${f}</label>`).join('');
+function flagScore(){const n=document.querySelectorAll('#flags input:checked').length;$('flagScore').textContent=n+' red flag'+(n===1?'':'s')+(n===0?'':n<=2?': be sceptical, verify everything.':n<=4?': this looks like a marketing business, not a trading one.':': treat it as entertainment, not education.')}
+$('flags').addEventListener('change',()=>{store.set('flags',[...document.querySelectorAll('#flags input:checked')].map(x=>+x.dataset.i));flagScore()});flagScore();
+
+/* ---------- Quiz ---------- */
+const Q=[
+ ['A strategy wins 80% of its trades. Is it profitable?',['Yes, 80% is excellent','Can\'t tell without average win, average loss and costs','Only on higher timeframes'],1,'Expectancy needs payoff size. 80% wins of +1 with 20% losses of −5 loses money.'],
+ ['You test 300 parameter combinations and pick the best backtest. What should you expect live?',['About the same performance','Better, since it\'s optimised','Much worse: you selected for luck'],2,'That\'s the hero experiment: the more you test, the more the winner is luck.'],
+ ['McLean & Pontiff found published stock predictors after publication returned about…',['58% less','10% less','The same'],0,'Returns were ~26% lower right after the sample and ~58% lower post-publication.'],
+ ['In the FPFX dataset of ~300,000 prop challenge accounts, what share ever got a payout?',['About 40%','About 7%','About 25%'],1,'About 14% passed, and roughly half of those were ever paid.'],
+ ['Your account falls 50%. What gain gets you back to even?',['50%','75%','100%'],2,'Half of half: you need to double what\'s left.'],
+ ['Which is look-ahead bias?',['Using today\'s close to decide a trade you enter at today\'s open','Testing on 10 years of data','Including trading costs'],0,'You couldn\'t know the close at the open; the backtest cheats.'],
+ ['The best first question to ask about any edge is…',['What\'s the win rate?','Who is on the other side and why do they keep losing to me?','Which indicator does it use?'],1,'If you can\'t name the counterparty and their reason, you probably have no edge.'],
+ ['Why do institutional quant firms keep their strategies secret?',['Legal requirements','Publishing invites crowding and alpha decay','They\'re too complex to explain'],1,'More capital chasing the same signal shrinks the profit.'],
+ ['You lock away your last 2 years of data. The strategy fails on it. What now?',['Tweak parameters and re-test on it','Accept it\'s dead and move on','Test on just the good months'],1,'Re-testing on the vault turns it into in-sample data; the test is spent.']];
+let qa=store.get('quiz',{});
+function renderQ(){
+  $('qs').innerHTML=Q.map(([q,o,a,w],i)=>{const g=qa[i];return `<div class="q"><h3>${i+1}. ${q}</h3><div class="opts">${o.map((t,j)=>`<button data-q="${i}" data-o="${j}" class="${g===undefined?'':j===a?'ok':j===g?'no':''}" ${g!==undefined?'aria-disabled="true"':''}>${t}</button>`).join('')}</div>${g!==undefined?`<p class="why"><b>${g===a?'Correct.':'Not quite.'}</b> ${w}</p>`:''}</div>`}).join('');
+  const sc=Object.entries(qa).filter(([i,g])=>Q[i][2]===g).length;$('qScore').textContent=`${sc} / ${Q.length}`;prog();
+}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(qa[i]!==undefined)return;qa[i]=+b.dataset.o;store.set('quiz',qa);renderQ()});
+$('qReset').addEventListener('click',()=>{qa={};store.set('quiz',qa);renderQ()});
+function prog(){const l=Object.values(done).filter(Boolean).length,q=Object.entries(qa).filter(([i,g])=>Q[i][2]===g).length,pb=Math.round(pbBoxes.filter(x=>x.checked).length/pbBoxes.length*100);const c=Object.values(cdone).filter(Boolean).length;$('prog').textContent=`course ${c}/7 · ${l}/7 lessons · playbook ${pb}% · quiz ${q}/${Q.length}`}
+renderQ();pbUpdate();
+}
+</script>
+</body>
+</html>
