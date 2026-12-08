@@ -28,6 +28,58 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 </style>
 </head>
 <body>
+<style>
+#side{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0b1f4b;color:#fff;overflow-y:auto;z-index:40;padding:18px 12px 20px;display:flex;flex-direction:column;border-right:1px solid #1c3270}
+#side .brand{display:flex;align-items:center;gap:10px;padding:4px 10px 12px;text-decoration:none;color:#fff;font:800 22px "Red Hat Display",sans-serif}
+#side .brand i{width:30px;height:30px;border-radius:9px;background:#e0115f;display:grid;place-items:center;font:800 15px "Red Hat Display",sans-serif;font-style:normal}
+#side h4{font:700 13px "Red Hat Text",sans-serif;color:#8fa0d6;margin:16px 12px 6px}
+#side nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e6ebfb;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;font-size:15px;min-height:42px}
+#side nav a:hover{background:#13286a}
+#side nav a.on{background:#e0115f;color:#fff}
+#side nav a:focus-visible{outline:3px solid #ffd23f;outline-offset:1px}
+#side .new{font-size:11px;background:#ffd23f;color:#0b1f4b;border-radius:6px;padding:2px 7px;font-weight:800}
+#side .sprog{margin-top:auto;padding:16px 12px 0;font-size:13px;line-height:1.7;color:#8fa0d6;border-top:1px solid #23397a}
+#side .sprog b{color:#fff}
+#mtop{display:none}
+#scrim{position:fixed;inset:0;background:rgba(3,8,24,.55);z-index:35;display:none}
+#scrim.on{display:block}
+[data-view][hidden]{display:none!important}
+@media(max-width:899px){html{scroll-padding-top:70px}}
+@media(min-width:900px){body{padding-left:260px}}
+@media(max-width:899px){
+  #side{transform:translateX(-102%);transition:transform .25s ease;width:min(300px,86vw);box-shadow:0 0 40px rgba(0,0,0,.5)}
+  #side.open{transform:none}
+  #mtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;background:#0b1f4b;color:#fff;padding:8px 12px;border-bottom:1px solid #1c3270}
+  #mtop button{background:#13286a;color:#fff;border:1.5px solid #2a4396;border-radius:10px;min-height:44px;padding:0 14px;font:700 15px "Red Hat Text",sans-serif;cursor:pointer}
+  #mtop b{font:800 17px "Red Hat Display",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+</style>
+<div id="mtop"><button id="mMenu" aria-controls="side" aria-expanded="false">☰ Menu</button><b id="mTitle">Home</b></div>
+<div id="scrim"></div>
+<aside id="side" aria-label="Site navigation">
+  <a class="brand" href="#home"><i>E</i>Edge Lab</a>
+  <nav>
+    <h4>Start</h4>
+    <a href="#home">Home</a>
+    <a href="#school">Trading School <span class="new">New</span></a>
+    <h4>Learn and play</h4>
+    <a href="#play">Edge Quest (game)</a>
+    <a href="#course">DeltaTrend course</a>
+    <a href="#learn">Core lessons</a>
+    <a href="#playbook">Strategy playbook</a>
+    <h4>Tools</h4>
+    <a href="#freelab">Research lab</a>
+    <a href="#tradelab">Trade lab</a>
+    <a href="#scorecard">Strategy scorecard</a>
+    <a href="#lab">Challenge simulator</a>
+    <a href="#ideas">Idea library</a>
+    <h4>Reality check</h4>
+    <a href="#reality">Hype vs reality</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+  <div class="sprog" id="prog">Progress loads here</div>
+</aside>
+
 
 <style>
 .hero{background:var(--blue);color:#fff}
@@ -46,7 +98,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 @media(max-width:820px){.exp{grid-template-columns:minmax(0,1fr)}.exp .fig{min-height:280px}.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
 @media(min-width:821px){.kpis{display:flex;flex-direction:column;gap:14px}}
 </style>
-<header class="band hero"><div class="wrap">
+<header class="band hero" data-view="home"><div class="wrap">
   <h1>Edge Lab: quant trading without the hype</h1>
   <p class="lede">The first lesson, live. We generate a fake market of pure random noise, test hundreds of strategies on it, and send the best-looking backtest "live". Watch what happens after the line.</p>
   <div class="exp">
@@ -65,15 +117,60 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 </div></header>
 
 <style>
-.nav{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);align-items:center;flex-wrap:nowrap}
-.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);font-size:15px}
-.prog{flex:none;margin-left:auto;font-size:13px;color:var(--mute);padding-left:12px;white-space:nowrap}
-@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+#start{border-bottom:1px solid var(--line)}
+.starts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.startc{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px;transition:transform .15s,border-color .15s}
+.startc:hover{transform:translateY(-3px);border-color:var(--mag)}
+.startc .n{font:800 13px "Red Hat Display",sans-serif;color:var(--magt)}
+.startc b{display:block;font:800 19px/1.2 "Red Hat Display",sans-serif;margin:4px 0 6px}
+.startc span{font-size:15px;color:var(--mute)}
+@media(max-width:760px){.starts{grid-template-columns:minmax(0,1fr)}}
+#school .meter{display:flex;align-items:center;gap:12px;margin:0 0 20px;max-width:520px}
+#school .meter .pbar{flex:1;margin:0}
+.sch .body h4{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
+.sch .meta{font-size:13px;color:var(--mute);font-weight:600;margin-left:auto;white-space:nowrap;padding-left:10px}
+.src2{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.src2 li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;align-items:start;background:var(--soft);border-radius:10px;padding:10px 12px}
+.src2 .ty{font-size:12px;font-weight:800;border-radius:6px;padding:3px 0;text-align:center;color:#fff;background:var(--blue2)}
+.src2 .ty.paper{background:#0b1f4b}.src2 .ty.course{background:var(--mag)}.src2 .ty.book{background:#5a6382}
+.src2 a{font-weight:700}
+.src2 small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.dobox{border:1.5px dashed var(--blue2);border-radius:12px;padding:12px 14px;margin:14px 0}
+.dobox b:first-child{color:var(--blue2)}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.paths .panel h3{margin-bottom:6px}
+.vet{columns:2;column-gap:28px;padding-left:20px}
+@media(max-width:760px){.paths{grid-template-columns:minmax(0,1fr)}.vet{columns:1}}
 </style>
-<nav class="nav scroll" aria-label="Sections">
-  <a href="#play">Play</a><a href="#course">Course</a><a href="#freelab">Free lab</a><a href="#tradelab">Trade lab</a><a href="#learn">Learn</a><a href="#playbook">Playbook</a><a href="#scorecard">Scorecard</a><a href="#ideas">Idea library</a><a href="#lab">Challenge sim</a><a href="#reality">Hype vs reality</a><a href="#quiz">Quiz</a>
-  <span class="prog" id="prog">0/7 lessons · playbook 0% · quiz 0/9</span>
-</nav>
+<section class="band" id="start" data-view="home"><div class="wrap">
+  <div class="starts">
+    <a class="startc" href="#school"><span class="n">Step 1</span><b>Learn to trade from real evidence</b><span>Trading School: 8 modules built on university courses, exchange education and peer-reviewed papers.</span></a>
+    <a class="startc" href="#play"><span class="n">Step 2</span><b>Lock it in by playing</b><span>Edge Quest turns every module into a level with XP, hearts and mini-games.</span></a>
+    <a class="startc" href="#freelab"><span class="n">Step 3</span><b>Research with free data</b><span>Test ideas in the Research lab, check them in the Trade lab and scorecard.</span></a>
+  </div>
+</div></section>
+
+<section class="band" id="school" data-view="school"><div class="wrap">
+  <h2>Trading School: learn to trade from the evidence</h2>
+  <p class="lede">No influencers. Every module is built on university courses, exchange education and peer-reviewed research. Each one has the key ideas, what to study (mostly free), a hands-on exercise with the tools here, and a game level to check yourself. Plan about 80 hours in total.</p>
+  <div class="meter"><span class="small" id="schLab">0 of 8 modules done</span><div class="pbar"><i id="schBar"></i></div></div>
+  <div class="lessons" id="schList"></div>
+  <div class="paths">
+    <div class="panel"><h3>Free core path (this page)</h3><p class="small" style="font-size:15px">Modules 1–8 in order, with the free courses listed in each: CME Institute, Yale Financial Markets (audit free), the Quantopian lectures and Georgia Tech's Machine Learning for Trading videos. Then build your first system and paper trade it.</p></div>
+    <div class="panel"><h3>Deep path (if you want the career)</h3><p class="small" style="font-size:15px">MIT OpenCourseWare 18.S096 for the maths, then WorldQuant University's tuition-free MSc in Financial Engineering (about 2 years, 20–25 hours a week). Read Grinold &amp; Kahn's <i>Active Portfolio Management</i> alongside.</p></div>
+  </div>
+  <h3 style="margin-top:28px">How to vet any trading course before you pay</h3>
+  <ul class="vet">
+    <li>Who teaches it: a university, exchange or regulator-listed educator, or someone selling a lifestyle?</li>
+    <li>Does it cite research you can read yourself?</li>
+    <li>Does it talk about costs, losing streaks and how most traders lose?</li>
+    <li>Does it promise income, win rates or "funded in 30 days"?</li>
+    <li>Is the free material (CME, Coursera audit, MIT OCW) already covering it?</li>
+    <li>The US CFTC itself suggests starting with free exchange education before paying for any course.</li>
+  </ul>
+</div></section>
+
+
 
 <style>
 #play{background:#0b1f4b;color:#fff;position:relative;overflow:hidden}
@@ -124,9 +221,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.4)}100%{transform:scale(1);opacity:1}}
 @media(max-width:600px){.pcard{grid-template-columns:auto minmax(0,1fr)}.pstats{grid-column:1/-1;justify-content:flex-start}.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="band" id="play"><div class="wrap">
+<section class="band" id="play" data-view="play"><div class="wrap">
   <h2>Edge Quest: play the course</h2>
-  <p class="lede">14 levels across 3 worlds. Answer against the clock, swipe the hype, snipe events, size positions and hunt bugs. Earn XP, keep your hearts, build combos, collect badges. Sound on for the soundtrack.</p>
+  <p class="lede">22 levels across 4 worlds, including one per Trading School module. Answer against the clock, swipe the hype, snipe events, size positions and hunt bugs. Earn XP, keep your hearts, build combos, collect badges. Sound on for the soundtrack.</p>
   <div class="pcard" id="qCard"></div>
   <div class="qtools"><button id="qSound">Sound: on</button><button id="qAll">Unlock all levels</button><button id="qReset">Reset progress</button></div>
   <div class="badges" id="qBadges"></div>
@@ -140,10 +237,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .src .h{font-size:13px;font-weight:700;color:var(--blue2);display:block;margin-bottom:4px}
 .hw{border:1.5px dashed var(--blue2);border-radius:10px;padding:12px 14px;margin:12px 0}
 .hw b:first-child{color:var(--blue2)}
-.cr .body h4{font:700 16px "Red Hat Display";margin:16px 0 6px}
+.cr .body h4{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 .honest{font-size:14px;color:var(--mute);max-width:70ch;margin:-10px 0 22px}
 .tree{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
-.tree select,.tl select,.tl input[type=number]{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
+.tree select,.tl select,.tl input[type=number]{font:16px "Red Hat Text",sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chips span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
 .feat{list-style:none;padding:0;margin:0;display:grid;gap:8px}.feat li{background:var(--soft);border-radius:10px;padding:10px 12px}.feat code{font-weight:700;color:var(--blue2)}
 .flab{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-top:22px}
@@ -151,7 +248,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .bar i.neg{background:var(--mag)}
 @media(max-width:600px){.flab .row{grid-template-columns:minmax(0,1fr) 7.5em}.flab .row .bar{grid-column:1/-1;order:3}}
 </style>
-<section class="band" id="course"><div class="wrap">
+<section class="band" id="course" data-view="course"><div class="wrap">
   <h2>Course: The Quant Process, with QuantPad</h2>
   <p class="lede">Seven modules following DeltaTrend Trading's videos, in order. Each module has a summary of the episode, a deep dive, a prompt you can paste into QuantPad, and the homework.</p>
   <p class="honest">How this was built: YouTube transcripts weren't reachable, so the "From the channel" boxes paraphrase each episode's published description, chapter list and a third-party summary. The deep dives expand those topics with standard quant methods. Watch each episode for his exact walkthrough. Note that the creator also built QuantPad, so the series doubles as an introduction to his product. QuantPad is a paid plan; the <a href="#freelab">Free lab</a> below does the same workflow for $0, and every prompt here also works in a free AI chat paired with the free notebook.</p>
@@ -291,7 +388,7 @@ ATR percentile, Minutes since open.</pre>
 .cmpt td:first-child{font-weight:700}
 .rl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start;margin-top:24px}
 .rl textarea{width:100%;min-height:110px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:10px}
-.rl select,.rl input[type=number]{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
+.rl select,.rl input[type=number]{font:16px "Red Hat Text",sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;width:100%}
 .rl label.f{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
 .rl .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .rl .run{background:var(--blue);color:#fff;border-color:var(--blue)}
@@ -301,7 +398,7 @@ ATR percentile, Minutes since open.</pre>
 #rlFig{min-height:200px}
 @media(max-width:820px){.rl{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="freelab"><div class="wrap">
+<section class="band" id="freelab" data-view="freelab"><div class="wrap">
   <h2>Free home lab: the QuantPad workflow for $0</h2>
   <p class="lede">QuantPad bundles three things: data, an AI that writes research code, and a place to run it. You can get all three for free. The trade-off is less intraday history and some setup.</p>
   <div class="tbl"><table class="stack cmpt"><thead><tr><th>Piece</th><th>QuantPad</th><th>Free version</th></tr></thead><tbody>
@@ -636,13 +733,13 @@ except Exception:
 .tl label.f{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kp div{background:var(--soft);border-radius:10px;padding:10px 12px}.kp span{font-size:13px;color:var(--mute);display:block}.kp b{font:800 clamp(20px,2.6vw,26px)/1.1 "Red Hat Display";white-space:nowrap}
+.kp div{background:var(--soft);border-radius:10px;padding:10px 12px}.kp span{font-size:13px;color:var(--mute);display:block}.kp b{font:800 clamp(20px,2.6vw,26px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
 #tlFig{min-height:240px}
 .tbl{overflow-x:auto}.tbl td .bar{min-width:60px}
 .empty{color:var(--mute);padding:30px 0;text-align:center}
 @media(max-width:820px){.tl{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:1fr 1fr}}
 </style>
-<section class="band" id="tradelab"><div class="wrap">
+<section class="band" id="tradelab" data-view="tradelab"><div class="wrap">
   <h2>Trade lab: analyse your QuantPad or TradingView backtest</h2>
   <p class="lede">Paste or upload a trade list (CSV). The lab finds the P&amp;L column, draws the equity curve, breaks results down by time and by any context column, and tests the trades against prop-challenge rules. Everything runs in your browser; nothing is uploaded.</p>
   <div class="tl">
@@ -665,7 +762,7 @@ except Exception:
 details.les{border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}
 details.les>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;gap:14px;align-items:center;min-height:56px}
 details.les>summary::-webkit-details-marker{display:none}
-.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:700 15px "Red Hat Display";color:var(--blue2)}
+.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font:700 15px "Red Hat Display",sans-serif;color:var(--blue2)}
 .les.done .num{background:var(--blue);color:#fff}
 .les .body{padding:0 18px 18px 66px;max-width:820px}
 .les .body p,.les .body li{margin:0 0 10px}
@@ -676,11 +773,11 @@ details.les>summary::-webkit-details-marker{display:none}
 .row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
 .bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue2)}
 .row b{text-align:right;font-variant-numeric:tabular-nums}
-.formula{font:600 16px "Red Hat Display";background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto}
+.formula{font:600 16px "Red Hat Display",sans-serif;background:var(--soft);padding:12px 14px;border-radius:10px;overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.les .body{padding:0 16px 16px}.row{grid-template-columns:7em minmax(0,1fr) 3.4em}}
 </style>
-<section class="band" id="learn"><div class="wrap">
+<section class="band" id="learn" data-view="learn"><div class="wrap">
   <h2>Learn: how real quant traders find an edge</h2>
   <p class="lede">Seven short lessons. Open one, read it, tick it off. Your progress stays in this browser.</p>
   <div class="lessons">
@@ -782,7 +879,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}td,th
 <style>
 #playbook{border-top:1px solid var(--line)}
 .phases{display:grid;gap:12px}
-.ph .body h4{font:700 16px "Red Hat Display";margin:16px 0 6px}
+.ph .body h4{font:700 16px "Red Hat Display",sans-serif;margin:16px 0 6px}
 .chk{list-style:none;padding:10px 0 0;margin:14px 0 0;border-top:1px dashed var(--line)}
 .chk li{margin:0}.chk label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
 .chk input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin-top:2px}
@@ -794,7 +891,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}td,th
 pre{background:#0b1f4b;color:#e8ecf7;padding:14px;border-radius:10px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;margin:6px 0 10px;overflow-x:auto}
 .pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0 20px;max-width:420px}.pbar i{display:block;height:100%;width:0;background:var(--mag);transition:width .3s}
 </style>
-<section class="band" id="playbook"><div class="wrap">
+<section class="band" id="playbook" data-view="playbook"><div class="wrap">
   <h2>The Playbook: how to find a profitable strategy, step by step</h2>
   <p class="lede">The full research process quant teams use, adapted for one person with a laptop. Nine phases, from setting up your tools to running a live strategy. Each one ends with a checklist; tick items as you go.</p>
   <p class="small" id="pbLab">Playbook progress: 0%</p><div class="pbar"><i id="pbBar"></i></div>
@@ -972,10 +1069,10 @@ print("Buy & hold OOS Sharpe:", round(sharpe(ret.iloc[split:]), 2))</pre>
 .scp{background:#0a1a40;border:1px solid #23397a;border-radius:14px;padding:18px}
 #scorecard .ctl input[type=range]{accent-color:var(--mag)}
 .num-in{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:12px;align-items:center;margin:8px 0}
-.num-in input{font:16px "Red Hat Text";min-height:44px;border-radius:10px;border:1.5px solid #23397a;background:#07122e;color:#fff;padding:0 10px;width:100%;text-align:right}
+.num-in input{font:16px "Red Hat Text",sans-serif;min-height:44px;border-radius:10px;border:1.5px solid #23397a;background:#07122e;color:#fff;padding:0 10px;width:100%;text-align:right}
 .ticks label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;font-size:15px}
 .ticks input{width:20px;height:20px;flex:none;accent-color:var(--mag);margin-top:2px}
-.grade{font:800 clamp(28px,4vw,40px)/1.1 "Red Hat Display";margin:0 0 6px}
+.grade{font:800 clamp(28px,4vw,40px)/1.1 "Red Hat Display",sans-serif;margin:0 0 6px}
 .cmp{display:grid;gap:8px;margin:14px 0}
 .cmp .row span{color:#c3cdee}.cmp .bar{background:#07122e}
 .checks{list-style:none;padding:0;margin:10px 0 0}.checks li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #1d2f63;font-size:15px}
@@ -983,7 +1080,7 @@ print("Buy & hold OOS Sharpe:", round(sharpe(ret.iloc[split:]), 2))</pre>
 .pill.ok{background:#e8ecf7;color:#0b1f4b}.pill.no{background:var(--mag);color:#fff}
 @media(max-width:820px){.sc{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="scorecard"><div class="wrap">
+<section class="band" id="scorecard" data-view="scorecard"><div class="wrap">
   <h2>Strategy scorecard: is your backtest real or luck?</h2>
   <p class="lede">Enter your backtest results. The scorecard adjusts for how many variants you tried (a simplified Deflated Sharpe Ratio) and runs the robustness checks from phase 5.</p>
   <div class="sc">
@@ -1014,7 +1111,7 @@ print("Buy & hold OOS Sharpe:", round(sharpe(ret.iloc[split:]), 2))</pre>
 .idea dl{margin:10px 0 0;display:grid;gap:8px}.idea dt{font-size:13px;font-weight:700;color:var(--mute)}.idea dd{margin:0;font-size:15px}
 .reads li{margin-bottom:8px}
 </style>
-<section class="band" id="ideas"><div class="wrap">
+<section class="band" id="ideas" data-view="ideas"><div class="wrap">
   <h2>Idea library: strategy families and why they can pay</h2>
   <p class="lede">Starting points for phase 2, not strategies to copy. All are publicly known, so the plain version is crowded; edge comes from your own twist, niche or execution.</p>
   <div class="ideas" id="ideaGrid"></div>
@@ -1040,13 +1137,13 @@ print("Buy & hold OOS Sharpe:", round(sharpe(ret.iloc[split:]), 2))</pre>
 .ctl input{grid-column:1/-1;width:100%;accent-color:var(--blue2);height:32px}
 .out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .out div{background:var(--soft);border-radius:10px;padding:10px 12px}.out span{font-size:13px;color:var(--mute);display:block}
-.out b{font:800 clamp(22px,3vw,30px)/1.1 "Red Hat Display";white-space:nowrap}.out .hot b{color:var(--magt)}
+.out b{font:800 clamp(22px,3vw,30px)/1.1 "Red Hat Display",sans-serif;white-space:nowrap}.out .hot b{color:var(--magt)}
 #lab .fig{min-height:280px}
 .msg{border-left:4px solid var(--mag);padding:6px 12px;margin:14px 0 0}
 @media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.out{grid-template-columns:1fr 1fr}}
 </style>
-<section class="band" id="lab"><div class="wrap">
+<section class="band" id="lab" data-view="lab"><div class="wrap">
   <h2>Challenge simulator: is it skill or luck?</h2>
   <p class="lede">Set your win rate, reward-to-risk and risk per trade, then run 3,000 prop-firm challenges. See what passing really says about your edge, and what it costs.</p>
   <div class="sim">
@@ -1075,16 +1172,16 @@ details.cl{border:1.5px solid var(--line);border-radius:14px;background:var(--pa
 details.cl summary{list-style:none;cursor:pointer;padding:18px;min-height:44px}
 details.cl summary::-webkit-details-marker{display:none}
 .tag{font-size:13px;font-weight:700;color:var(--magt)}
-.cl q{display:block;font:700 19px/1.3 "Red Hat Display";margin:6px 0 8px;quotes:"“" "”"}
+.cl q{display:block;font:700 19px/1.3 "Red Hat Display",sans-serif;margin:6px 0 8px;quotes:"“" "”"}
 .tap{font-size:13px;color:var(--mute)}.cl[open] .tap{display:none}
 .real{padding:0 18px 18px;border-top:1px solid var(--line);margin-top:0}
 .real .tag{color:var(--blue2);display:block;margin:12px 0 4px}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 18px;margin:14px 0}
 .flags label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
 .flags input{width:22px;height:22px;flex:none;accent-color:var(--mag);margin-top:1px}
-.score{font:800 22px "Red Hat Display"}
+.score{font:800 22px "Red Hat Display",sans-serif}
 </style>
-<section class="band" id="reality"><div class="wrap">
+<section class="band" id="reality" data-view="reality"><div class="wrap">
   <h2>Influencers vs reality</h2>
   <p class="lede">The video's argument: if a strategy is free on YouTube, it's either not an edge or it's being arbitraged away. Tap each claim to see what the evidence says.</p>
   <div class="claims" id="claims"></div>
@@ -1106,7 +1203,7 @@ details.cl summary::-webkit-details-marker{display:none}
 .why{margin:12px 0 0;font-size:15px;color:var(--mute)}
 .qhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:820px;margin-bottom:16px}
 </style>
-<section class="band" id="quiz"><div class="wrap">
+<section class="band" id="quiz" data-view="quiz"><div class="wrap">
   <h2>Quiz: would you spot the trap?</h2>
   <div class="qhead"><p class="score" id="qScore">0 / 9</p><button id="qReset">Reset quiz</button></div>
   <div id="qs"></div>
@@ -1115,7 +1212,7 @@ details.cl summary::-webkit-details-marker{display:none}
 <style>
 footer{border-top:1px solid var(--line)}footer li{margin-bottom:6px;font-size:15px}
 </style>
-<footer class="band"><div class="wrap">
+<footer class="band" data-view="home"><div class="wrap">
   <h3>Sources</h3>
   <ul>
     <li><a href="https://www.youtube.com/watch?v=fIEwVmJJ06s">DeltaTrend Trading, "Build Your Own Trading Strategy" (YouTube, Dec 2025)</a></li>
@@ -1410,6 +1507,61 @@ $('rlFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return
 $('rlText').addEventListener('change',()=>{const t=$('rlText').value;if(!t.includes('…'))rlLoad(t)});
 $('rlRun').addEventListener('click',()=>{const t=$('rlText').value;if(!RL.B&&t&&!t.includes('…'))rlLoad(t);else rlRun()});
 
+/* ---------- Trading School ---------- */
+const GS_='https://scholar.google.com/scholar?q=';
+const SCH=[
+ {k:'s1',t:'How markets actually work',h:'8 h',
+  why:"Before any strategy: what happens when you click buy. Most beginners lose money to mechanics they never learned: spreads, slippage, contract sizes and leverage.",
+  ideas:["Every price is a negotiation in the order book: buyers' bids on one side, sellers' asks on the other. The gap is the spread, and you pay it every time you trade with a market order.","Market orders guarantee a fill but not the price. Limit orders guarantee the price but not the fill.","A futures contract is a standard agreement with a multiplier. E-mini Nasdaq (NQ) moves $20 per index point, so one 0.25-point tick is $5. The micro (MNQ) is $2 per point.","Margin is not the risk. A small deposit controls a large notional amount, so a normal move can wipe out the deposit.","Who trades: hedgers offloading risk, market makers earning the spread, and speculators taking risk for a return."],
+  study:[['course','Introduction to Futures','CME Institute · free, self-paced','https://cmegroup.com/education/courses/introduction-to-futures.html'],['course','Things to Know Before Trading CME Futures','CME Institute · free','https://cmegroup.com/education/courses/things-to-know-before-trading-cme-futures.hideHeader.hideFooter.hideSubnav.hideAddThisExt.educationIframe.html'],['course','Financial Markets (Robert Shiller)','Yale on Coursera · audit free, ~33 hours','https://www.coursera.org/learn/financial-markets-global'],['book','Trading and Exchanges: Market Microstructure for Practitioners','Larry Harris · the standard textbook',GS_+'Harris+Trading+and+Exchanges+market+microstructure+for+practitioners']],
+  do:"Open the free CME Trading Simulator from the CME Education page. Place five practice trades in MNQ: a market order, a limit order, and a stop. For each, write down the spread at entry and how far your fill was from the price you saw. Then work out what one tick costs for MNQ, NQ, MES and ES."},
+ {k:'s2',t:'Returns, risk and the stats you need',h:'10 h',
+  why:"Trading is decision-making under noise. Without basic statistics you can't tell skill from luck, and neither can the person selling you a course.",
+  ideas:["Use returns (percentage changes), not prices, for analysis. Log returns add up over time.","Volatility grows with the square root of time: 1% daily volatility is roughly 16% a year.","Market returns have fat tails: big moves happen far more often than a normal bell curve predicts. Size for the tails, not the average day.","The Sharpe ratio (return per unit of volatility) is itself uncertain. Over one year its error is roughly ±1, so short track records prove almost nothing.","Correlation is what makes diversification work, and correlations jump towards 1 in crashes."],
+  study:[['course','Quant Finance Lectures (statistics section)','Quantopian lecture series, now hosted by QuantRocket · free notebooks','https://www.quantrocket.com/codeload/quant-finance-lectures/quant_finance_lectures/Introduction.ipynb.html'],['course','Machine Learning for Trading, mini-course 1','Georgia Tech (Tucker Balch) · free videos on Udacity','https://quantsoftware.gatech.edu/Machine_Learning_for_Trading_Course'],['course','18.S096 Topics in Mathematics with Applications in Finance','MIT OpenCourseWare · free lectures and notes','https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/'],['paper','The Statistics of Sharpe Ratios','Andrew Lo, Financial Analysts Journal (2002)',GS_+'Lo+2002+The+Statistics+of+Sharpe+Ratios']],
+  do:"In the notebook, set TICKER = \"SPY\", INTERVAL = \"1d\", PERIOD = \"max\". Ask a free AI chat (prompt 1 from the prompts file, then: \"compute daily volatility, annualise it, and count how many days moved more than 4 standard deviations versus what a normal distribution predicts\"). Write down what the fat-tail count tells you about position sizing."},
+ {k:'s3',t:'Where returns actually come from',h:'12 h',
+  why:"This is the evidence base. These effects were found in decades of data across many markets, survived scrutiny, and each one has a reason someone keeps paying.",
+  ideas:["Time-series momentum (trend): across 58 liquid futures, each market's past 12-month return predicted its future return. The effect lasts about a year and then partly reverses. Speculators earned it at the expense of hedgers.","The same trend strategy, rebuilt back to 1880, was consistently profitable for over a century, including in severe bear markets.","Cross-sectional momentum: recent winners keep outperforming recent losers for months (Jegadeesh & Titman).","Value and momentum show up across stocks, bonds, currencies and commodities (Asness, Moskowitz & Pedersen). Carry is another cross-asset return source.","Pairs trading made up to about 11% a year on 1962–2002 data. Later research found returns fell as it became popular: crowding in action."],
+  study:[['paper','Time Series Momentum','Moskowitz, Ooi & Pedersen, Journal of Financial Economics (2012)','https://papers.ssrn.com/abstract=2089463'],['paper','A Century of Evidence on Trend-Following Investing','Hurst, Ooi & Pedersen, Journal of Portfolio Management (2017)','https://www.aqr.com/Insights/Research/Journal-Article/A-Century-of-Evidence-on-Trend-Following-Investing'],['paper','Pairs Trading: Performance of a Relative-Value Arbitrage Rule','Gatev, Goetzmann & Rouwenhorst, Review of Financial Studies (2006)','https://www.nber.org/papers/w7032'],['paper','Returns to Buying Winners and Selling Losers','Jegadeesh & Titman, Journal of Finance (1993)',GS_+'Jegadeesh+Titman+1993+Returns+to+Buying+Winners+and+Selling+Losers'],['paper','Value and Momentum Everywhere','Asness, Moskowitz & Pedersen, Journal of Finance (2013)',GS_+'Asness+Moskowitz+Pedersen+Value+and+Momentum+Everywhere'],['paper','Carry','Koijen, Moskowitz, Pedersen & Vrugt, Journal of Financial Economics (2018)',GS_+'Koijen+Moskowitz+Pedersen+Vrugt+Carry']],
+  do:"Replicate trend in its simplest form. Paste into a free AI chat: \"Using yfinance daily data for SPY, TLT, GLD and UUP since 2005, go long each ETF when its past 12-month return is positive and flat otherwise, rebalance monthly, include 0.05% costs, and compare the equal-weight result to buy and hold: return, volatility, Sharpe, max drawdown.\" Run it in the notebook. Note where trend helped (2008, 2022) and where it lagged."},
+ {k:'s4',t:'Testing without fooling yourself',h:'10 h',
+  why:"Every bad strategy has a great backtest. This module is the difference between research and self-deception, and it's where most retail traders fail.",
+  ideas:["The more configurations you try, the more likely your best backtest is overfit. Most published backtests never report how many were tried.","Standard hold-out testing is often unreliable for investment backtests. Overfitting can even produce negative out-of-sample returns, not just zero.","Correct for multiple testing: demand t-statistics around 3, and deflate the Sharpe ratio for the number of trials.","Published anomalies lost about 58% of their returns after publication. Expect your live results to be worse than your backtest.","Walk-forward testing and a once-only out-of-sample vault are your best practical defences."],
+  study:[['paper','The Probability of Backtest Overfitting','Bailey, Borwein, López de Prado & Zhu, Journal of Computational Finance (2017)','https://papers.ssrn.com/abstract=2326253'],['paper','Pseudo-Mathematics and Financial Charlatanism','Bailey, Borwein, López de Prado & Zhu, Notices of the AMS (2014)','https://scholarworks.wmich.edu/math_pubs/40/'],['paper','…and the Cross-Section of Expected Returns','Harvey, Liu & Zhu, Review of Financial Studies (2016)',GS_+'Harvey+Liu+Zhu+and+the+Cross-Section+of+Expected+Returns'],['paper','Does Academic Research Destroy Stock Return Predictability?','McLean & Pontiff, Journal of Finance (2016)','https://www.gwern.net/doc/economics/2016-mclean.pdf'],['book','Advances in Financial Machine Learning (backtesting chapters)','Marcos López de Prado',GS_+'Lopez+de+Prado+Advances+in+Financial+Machine+Learning']],
+  do:"In the Research lab, load the sample market and try at least 10 setting combinations. Watch the \"Variants tried\" counter. Send the variant count to the Scorecard and see how the luck bar rises. Then open the vault once and compare."},
+ {k:'s5',t:'Costs and execution',h:'6 h',
+  why:"An edge that doesn't survive costs is not an edge. Costs are the one part of trading you can measure precisely, and the part most courses skip.",
+  ideas:["Costs = commission + half the spread each way + slippage + market impact (and borrow fees for shorts).","Using about $1 trillion of real institutional trades (1998–2011), size, value and momentum survived costs even at very large size. Short-term reversal strategies did not.","Turnover is the killer: anomalies trading less than about 50% of the portfolio per month tend to survive costs when designed to reduce them; few higher-turnover ones do.","Your break-even cost tells you how fragile a strategy is: if a small increase in costs wipes it out, so will real life."],
+  study:[['paper','Trading Costs of Asset Pricing Anomalies','Frazzini, Israel & Moskowitz, AQR working paper','https://www.aqr.com/Insights/Research/Working-Paper/Trading-Costs-of-Asset-Pricing-Anomalies'],['paper','A Taxonomy of Anomalies and Their Trading Costs','Novy-Marx & Velikov, NBER (2014) / Review of Financial Studies','https://www.nber.org/papers/w20721'],['paper','Optimal Execution of Portfolio Transactions','Almgren & Chriss, Journal of Risk (2000)',GS_+'Almgren+Chriss+Optimal+Execution+of+Portfolio+Transactions']],
+  do:"Take any strategy from the Research lab. Raise the round-trip cost step by step until the average trade turns negative: that's your break-even cost. Compare it with real costs for your market (spread plus commission). If the margin is under 2×, treat it as not tradable."},
+ {k:'s6',t:'Risk and position sizing',h:'8 h',
+  why:"Sizing decides whether you survive long enough for an edge to pay. Good strategies blow up accounts all the time because of position size.",
+  ideas:["Risk a small fixed fraction per trade: contracts = (account × risk %) ÷ (stop distance × point value).","Volatility targeting: hold smaller positions when markets are wild and larger when calm. Research finds this improves risk-adjusted returns for many strategies (Moreira & Muir).","Kelly sizing maximises long-run growth but swings violently; professionals use half-Kelly or less because edge estimates are noisy.","Diversify across uncorrelated strategies and markets: it's the only free lunch in risk.","Never add to losers to 'get back to even'. Martingale sizing guarantees eventual ruin."],
+  study:[['book','Systematic Trading','Robert Carver · the practical guide to sizing and system design',GS_+'Carver+Systematic+Trading+framework'],['paper','Volatility-Managed Portfolios','Moreira & Muir, Journal of Finance (2017)',GS_+'Moreira+Muir+Volatility-Managed+Portfolios'],['course','Machine Learning for Trading, mini-course 2 (Computational Investing)','Georgia Tech · free videos; textbook: What Hedge Funds Really Do (Romero & Balch)','https://quantsoftware.gatech.edu/Machine_Learning_for_Trading_Course']],
+  do:"Build a sizing sheet: for a $50,000 account at 0.5% risk, compute MNQ contracts for stops of 20, 40 and 80 points ($2 per point). Then play Edge Quest level 12 (the position sizer) and the Challenge simulator with 0.5%, 1% and 3% risk to feel the difference."},
+ {k:'s7',t:'Behaviour: the enemy in the mirror',h:'4 h',
+  why:"The research on individual traders is brutal and consistent. Knowing the specific mistakes is the first defence against making them.",
+  ideas:["Of 66,465 US households (1991–96), those who traded most earned 11.4% a year while the market returned 17.9%. Overconfidence drove the trading.","The disposition effect: people sell winners too early and hold losers too long.","In Taiwan's full market data, individual investors lost heavily to institutions; in Brazil, 97% of persistent day traders lost money.","Rules written before the session, automation and a reviewed journal beat willpower."],
+  study:[['paper','Trading Is Hazardous to Your Wealth','Barber & Odean, Journal of Finance (2000)','https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/Individual_Investor_Performance_Final.pdf'],['paper','Day Trading for a Living?','Chague, De-Losso & Giovannetti','https://ideas.repec.org/p/fgv/eesptd/525.html'],['paper','Are Investors Reluctant to Realize Their Losses?','Odean, Journal of Finance (1998)',GS_+'Odean+1998+Are+Investors+Reluctant+to+Realize+Their+Losses']],
+  do:"Write a one-page trading plan: markets, setup rules, max risk per trade and per day, when you stop for the day, and what you'll review weekly. Set up a journal (date, setup, entry, exit, size, reason, rule followed yes/no). The 'rule followed' column matters more than P&L."},
+ {k:'s8',t:'Your first systematic strategy',h:'20+ h',
+  why:"Put it all together: one evidence-based system, tested properly, sized properly, paper traded, then live at the smallest size.",
+  ideas:["Start with trend following on a few liquid markets: decades of evidence, low turnover, works on daily data and needs no screen time.","Write exact rules (entry, exit, sizing, rebalancing) so a computer could follow them.","Run it through the Playbook: in-sample backtest with costs, robustness, scorecard, out-of-sample once.","Paper trade 4–8 weeks to check fills and your own discipline, then go live with micro contracts or small ETF positions.","Keep a pipeline of new ideas: every edge decays."],
+  study:[['book','Systematic Trading','Robert Carver',GS_+'Carver+Systematic+Trading'],['book','Quantitative Trading','Ernest Chan · running a one-person quant operation',GS_+'Ernest+Chan+Quantitative+Trading+how+to+build+your+own+algorithmic+trading+business'],['course','Machine Learning for Trading, mini-course 3','Georgia Tech · free videos','https://quantsoftware.gatech.edu/Machine_Learning_for_Trading_Course'],['course','MSc in Financial Engineering (tuition-free)','WorldQuant University · the deep path','https://wqu.edu/programs/mscfe']],
+  do:"Follow the Strategy playbook phases 0–8 with the trend system from module 3. Log every variant. When it passes the scorecard and the vault, paper trade it in the CME simulator or a broker paper account for at least 4 weeks before risking money."}
+];
+const sdone=store.get('school',{});
+$('schList').innerHTML=SCH.map((m,i)=>`<details class="les sch" data-k="${m.k}"><summary><span class="num">${i+1}</span><h3>${escH(m.t)}</h3><span class="meta">${escH(m.h)}</span></summary><div class="body">
+  <p><b>Why it matters.</b> ${escH(m.why)}</p><h4>Key ideas</h4><ul>${m.ideas.map(x=>`<li>${escH(x)}</li>`).join('')}</ul>
+  <h4>Study</h4><ul class="src2">${m.study.map(([ty,t,who,u])=>`<li><span class="ty ${ty}">${ty==='paper'?'Paper':ty==='course'?'Course':'Book'}</span><span><a href="${escH(u)}" target="_blank" rel="noopener">${escH(t)}</a><small>${escH(who)}</small></span></li>`).join('')}</ul>
+  <div class="dobox"><b>Do it:</b> ${escH(m.do)}</div>
+  <label class="mark"><input type="checkbox"> Mark module complete</label></div></details>`).join('');
+function schUpd(){const n=SCH.filter(m=>sdone[m.k]).length;$('schLab').textContent=`${n} of ${SCH.length} modules done`;$('schBar').style.width=(n/SCH.length*100)+'%'}
+document.querySelectorAll('details.sch').forEach(d=>{const k=d.dataset.k,cb=d.querySelector('.mark input');cb.checked=!!sdone[k];d.classList.toggle('done',!!sdone[k]);
+  cb.addEventListener('change',()=>{sdone[k]=cb.checked;d.classList.toggle('done',cb.checked);store.set('school',sdone);schUpd();prog()})});
+schUpd();
+
 /* ---------- Strategy scorecard ---------- */
 const Phi=x=>{const t=1/(1+.3275911*Math.abs(x)/Math.SQRT2),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x/2);return x>=0?(1+y)/2:(1-y)/2};
 const Zinv=p=>4.91*(p**.14-(1-p)**.14);
@@ -1521,7 +1673,7 @@ function renderQ(){
 }
 $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q;if(qa[i]!==undefined)return;qa[i]=+b.dataset.o;store.set('quiz',qa);renderQ()});
 $('qReset').addEventListener('click',()=>{qa={};store.set('quiz',qa);renderQ()});
-function prog(){const l=Object.values(done).filter(Boolean).length,q=Object.entries(qa).filter(([i,g])=>Q[i][2]===g).length,pb=Math.round(pbBoxes.filter(x=>x.checked).length/pbBoxes.length*100);const c=Object.values(cdone).filter(Boolean).length;$('prog').textContent=`course ${c}/7 · ${l}/7 lessons · playbook ${pb}% · quiz ${q}/${Q.length}`}
+function prog(){const l=Object.values(done).filter(Boolean).length,q=Object.entries(qa).filter(([i,g])=>Q[i][2]===g).length,pb=Math.round(pbBoxes.filter(x=>x.checked).length/pbBoxes.length*100);const c=Object.values(cdone).filter(Boolean).length,s=Object.values(sdone).filter(Boolean).length;$('prog').innerHTML=`<b>Your progress</b><br>School ${s}/8 · Course ${c}/7<br>Lessons ${l}/7 · Playbook ${pb}%<br>Quiz ${q}/${Q.length}`}
 renderQ();pbUpdate();
 }
 </script>
@@ -1630,7 +1782,7 @@ let P={};try{P=JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){}
 P=Object.assign({xp:0,done:{},stars:{},badges:[],streak:0,last:'',sound:true,all:false},P);
 const qsave=()=>{try{localStorage.setItem(QKEY,JSON.stringify(P))}catch(e){}};
 const RANKS=[[0,'Retail Rookie'],[1500,'Chart Gazer'],[4000,'Backtester'],[7500,'Quant Apprentice'],[12000,'Edge Hunter'],[17000,'Prop Desk Pro']];
-const BADGES=[['first','First blood','Finish any level'],['flawless','Flawless','3 stars on a level'],['combo5','On fire','5-answer combo'],['sniper','Sniper','Perfect event snipe'],['w0','Myth buster','Finish world 1'],['w1','Edge finder','Finish world 2'],['w2','Survivor','Finish world 3'],['boss','Desk ready','Beat the final boss'],['streak3','Habit','3-day streak']];
+const BADGES=[['first','First blood','Finish any level'],['flawless','Flawless','3 stars on a level'],['combo5','On fire','5-answer combo'],['sniper','Sniper','Perfect event snipe'],['w0','Myth buster','Finish world 1'],['w1','Edge finder','Finish world 2'],['w2','Survivor','Finish world 3'],['boss','Desk ready','Beat the final boss'],['w3','Graduate','Finish Trading School'],['streak3','Habit','3-day streak']];
 const PRAISE=['Nailed it!','Sharp!','Quant brain!','Clean read!','Correct!','Textbook!'];
 const OOPS=['Not quite.','Ouch, wrong side.','Close, but no.','The market says no.'];
 const BOT='<svg class="bot" viewBox="0 0 120 120" aria-hidden="true"><line x1="60" y1="30" x2="60" y2="14" stroke="#ffd23f" stroke-width="4"/><circle class="ant" cx="60" cy="12" r="6" fill="#ffd23f"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#173d91"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#173d91"/><rect x="18" y="30" width="84" height="66" rx="20" fill="#2a6bff"/><rect x="28" y="42" width="64" height="38" rx="12" fill="#07122e"/><circle class="eye" cx="47" cy="58" r="6" fill="#7fe3ff"/><circle class="eye" cx="73" cy="58" r="6" fill="#7fe3ff"/><rect class="mouth" x="50" y="70" width="20" height="3" rx="1.5" fill="#ff4f8e"/></svg>';
@@ -1668,7 +1820,7 @@ const SFX={
 
 /* ---------- map ---------- */
 let LV=[],WORLDS=[];
-const unlocked=i=>P.all||i===0||!!P.done[i-1];
+const unlocked=i=>P.all||i===0||!!P.done[i-1]||(!!LV[i]&&!!LV[i-1]&&LV[i].w===3&&LV[i-1].w!==3);
 function rankOf(x){let r=RANKS[0],nx=null;for(const k of RANKS){if(x>=k[0])r=k;else{nx=k;break}}return{r,nx}}
 function qtoast(m){const t=document.createElement('div');t.className='qtoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
 function renderMap(){
@@ -1879,6 +2031,50 @@ LV=[
  {k:'code',q:'Last bug: which line lets this research peek at the vault?',lines:['split = int(len(df) * 0.7)','train = df.iloc[:split]','best = max(grid, key=lambda p: sharpe(backtest(df, p)))','oos = backtest(df.iloc[split:], best)'],bad:2,why:'The parameter search runs on the FULL data (df), including the vault. It must use train only.'}]}
 ];
 
+WORLDS.push(['World 4 · Trading School','One level per module. Open from the start.']);
+LV.push(
+{w:3,t:'How markets work',src:'s1',beats:[
+ {k:'story',m:"Welcome to Trading School. Every price you see is a negotiation: bids from buyers, asks from sellers. The gap between them is the spread, and you pay it every time you trade at market."},
+ {k:'quiz',q:'You send a market BUY order. You pay…',o:['The ask, or worse if your size is large','The bid','The last traded price, guaranteed','The midpoint'],a:0,why:'Market orders take liquidity at the best ask, then the next levels if needed.'},
+ {k:'slider',q:'NQ futures move $20 per point and tick in 0.25 points. What is one tick worth?',min:0,max:25,step:0.5,start:12,a:5,tol:0.5,u:' $',why:'0.25 × $20 = $5 per tick. The micro (MNQ) is $2 per point, so $0.50 per tick.'},
+ {k:'tf',l:['Limit order','Market order'],items:[["Guarantees the price, not the fill",0],["Guarantees the fill, not the price",1],["Adds liquidity to the order book",0],["Takes liquidity from the order book",1]],why:'Choose based on whether getting filled or getting your price matters more.'}]},
+{w:3,t:'Returns and risk',src:'s2',beats:[
+ {k:'story',m:"Volatility grows with the square root of time, and market returns have fat tails. Those two facts explain most account blow-ups."},
+ {k:'slider',q:'Daily volatility is 1%. Roughly what is the annual volatility? (252 trading days)',min:0,max:50,step:1,start:30,a:16,tol:1,u:'%',why:'1% × √252 ≈ 15.9%, not 252%. Risk scales with the square root of time.'},
+ {k:'quiz',q:'Fat tails mean…',o:['Big moves happen far more often than a bell curve predicts','Prices barely move','Returns are always positive','Volatility never changes'],a:0,why:'Size positions for the tails, not the average day.'},
+ {k:'quiz',q:'A Sharpe ratio of 1.0 measured over one year is…',o:["Very uncertain: one year can't separate skill from luck",'Proof of skill','Guaranteed to repeat','Better than 0.8 over ten years'],a:0,why:'Over one year the Sharpe estimate has an error of roughly ±1.'}]},
+{w:3,t:'Where returns come from',src:'s3',beats:[
+ {k:'story',m:"Time-series momentum: across 58 liquid futures, a market's past 12-month return predicted its next return. Rebuilt back to 1880, trend following was profitable for over a century."},
+ {k:'quiz',q:'In that study, who was on the other side of the trend profits?',o:['Hedgers','Speculators','Central banks','Day traders'],a:0,why:'Speculators earned time-series momentum at the expense of hedgers who pay to offload risk.'},
+ {k:'quiz',q:'How long did the trend effect last before partly reversing?',o:['About a year','About a day','About ten years','Forever'],a:0,why:'Persistence for roughly 1–12 months, then partial reversal at longer horizons.'},
+ {k:'tf',l:['Evidence-based','Folklore'],items:[["12-month trend in futures across asset classes",0],["Similar stocks' prices reverting (pairs, 1962–2002 data)",0],["A secret candle pattern from a Discord server",1],["Value and momentum across many markets",0],["Fibonacci levels that 'always' cause reversals",1]],why:'Evidence means many markets, decades of data, peer review and a reason someone pays.'}]},
+{w:3,t:'Testing honestly',src:'s4',beats:[
+ {k:'quiz',q:'Bailey and co-authors show that as you try more backtest configurations…',o:['The chance your best one is overfit rises','Overfitting disappears','Out-of-sample results improve','Costs fall'],a:0,why:'More trials = a more impressive best backtest by luck alone.'},
+ {k:'quiz',q:'Badly overfit strategies, under memory effects, tend to deliver out-of-sample…',o:['Negative returns, not just zero','Exactly their backtest','Double their backtest','Nothing measurable'],a:0,why:'Overfitting to past patterns can actively hurt you going forward.'},
+ {k:'slider',q:'Published stock predictors lost about how much of their returns after publication?',min:0,max:100,step:1,start:20,a:58,tol:8,u:'%',why:'About 58% (McLean & Pontiff). Plan for decay.'},
+ {k:'code',q:'Which line makes this test dishonest?',lines:['variants = []','for p in parameter_grid: variants.append(sharpe(backtest(train, p)))','print("Best:", max(variants))','print("Tried:", len(variants))  # report this!'],bad:2,why:'Reporting only the best of many without adjusting for the number of trials. Line 4 is the fix: always report how many you tried, then deflate.'}]},
+{w:3,t:'Costs and execution',src:'s5',beats:[
+ {k:'story',m:"An edge that doesn't survive costs isn't an edge. Costs = commission + half the spread each way + slippage + market impact."},
+ {k:'quiz',q:'With about $1 trillion of real trades, which strategy did NOT survive costs at size?',o:['Short-term reversals','Value','Momentum','Size'],a:0,why:'Frazzini, Israel and Moskowitz: size, value and momentum survived; short-term reversals did not.'},
+ {k:'quiz',q:'Anomalies most likely to survive costs have monthly turnover…',o:['Below about 50%','Above 500%','Of 100% a day','Turnover is irrelevant'],a:0,why:'Novy-Marx and Velikov: high-turnover strategies rarely survive costs.'},
+ {k:'slider',q:'Edge 0.06% per trade, costs 0.04% per trade, 500 trades. Net profit in % of position?',min:0,max:50,step:1,start:30,a:10,tol:1,u:'%',why:'0.02% net × 500 = 10%. Costs ate two-thirds of the gross edge.'}]},
+{w:3,t:'Sizing for survival',src:'s6',beats:[
+ {k:'slider',q:'$50,000 account, 0.5% risk, 40-point stop on MNQ ($2 per point). How many contracts?',min:0,max:10,step:1,start:6,a:3,tol:0,u:'',why:'$250 risk ÷ (40 × $2 = $80 per contract) = 3.1, so 3 contracts.'},
+ {k:'quiz',q:'Volatility targeting means…',o:['Smaller positions when markets get wilder','Bigger positions when markets get wilder','Same size always','Doubling after losses'],a:0,why:'Keep risk steady, not position size.'},
+ {k:'quiz',q:'Doubling your size after every loss (martingale)…',o:['Eventually blows up the account','Guarantees profit','Is a form of Kelly','Reduces risk'],a:0,why:'A long enough losing streak always arrives.'},
+ {k:'sizer'}]},
+{w:3,t:'The enemy in the mirror',src:'s7',beats:[
+ {k:'quiz',q:'Barber and Odean (66,465 households): the most active traders earned per year…',o:["11.4% vs the market's 17.9%","25% vs the market's 17.9%",'Exactly the market','17.9% vs the market\'s 11.4%'],a:0,why:'Trading more cost them about 6.5 percentage points a year.'},
+ {k:'quiz',q:'The disposition effect is…',o:['Selling winners too early and holding losers too long','Only buying index funds','Trading at the open','Ignoring news'],a:0,why:'A classic, well-documented bias.'},
+ {k:'tf',l:['Helps','Hurts'],items:[["Rules written before the session",0],["Revenge trading after a loss",1],["A journal reviewed every week",0],["Raising size because you feel confident",1],["Automated order generation",0],["Moving your stop further away mid-trade",1]],why:'Systems beat willpower.'}]},
+{w:3,t:'Graduation: first system',src:'s8',boss:true,beats:[
+ {k:'story',m:"Graduation. Put it all together: one evidence-based system, tested honestly, sized for survival, paper traded, then live at the smallest size.",btn:"Let's graduate"},
+ {k:'order',q:'Your first system, in order:',items:['Pick an evidence-based idea (e.g. trend)','Write exact rules','Backtest in-sample with costs','Robustness and scorecard','Open the vault once','Paper trade 4–8 weeks','Go live with micro contracts'],why:'Every step is a chance to kill a bad idea cheaply.'},
+ {k:'quiz',q:'Why is trend following a sensible first system?',o:['Decades of published evidence, low turnover, daily data is enough','It never loses','It needs tick data','Influencers recommend it'],a:0,why:'Evidence plus practicality.'},
+ {k:'quiz',q:'Paper trading is mainly for checking…',o:['That fills, costs and your discipline match the backtest','That the idea is profitable','Your broker\'s colour scheme','Nothing, skip it'],a:0,why:'Profitability was the backtest\'s job; paper trading checks execution and you.'},
+ {k:'expect'}]}
+);
+
 /* ---------- init ---------- */
 (function initQuest(){
   renderMap();
@@ -1895,6 +2091,27 @@ LV=[
   const h=document.querySelector('#reality .lede');if(h){const b=document.createElement('button');b.className='playlv';b.style.marginTop='10px';b.textContent='Play "Influencer or evidence?" (level 4)';b.onclick=()=>startLevel(3,true);h.after(b)}
 })();
 
+}
+</script>
+<script>
+{
+const side=document.getElementById('side'),scrim=document.getElementById('scrim'),menu=document.getElementById('mMenu');
+const views=[...document.querySelectorAll('[data-view]')];
+const names=new Set(views.map(v=>v.dataset.view));
+const open=o=>{side.classList.toggle('open',o);scrim.classList.toggle('on',o);menu.setAttribute('aria-expanded',o)};
+menu.onclick=()=>open(!side.classList.contains('open'));scrim.onclick=()=>open(false);
+side.addEventListener('click',e=>{if(e.target.closest('a'))open(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+let cur=null;
+function route(){
+  let id=(location.hash||'#home').slice(1)||'home',target=null;
+  if(!names.has(id)){const el=document.getElementById(id);const v=el&&el.closest('[data-view]');target=el;id=v?v.dataset.view:'home'}
+  if(id!==cur){views.forEach(v=>v.hidden=v.dataset.view!==id);cur=id;if(!target)window.scrollTo(0,0)}
+  if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  side.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;a.classList.toggle('on',on);if(on){a.setAttribute('aria-current','page');document.getElementById('mTitle').textContent=a.firstChild.textContent.trim()}else a.removeAttribute('aria-current')});
+  window.dispatchEvent(new Event('resize'));
+}
+window.addEventListener('hashchange',route);route();
 }
 </script>
 </body>
