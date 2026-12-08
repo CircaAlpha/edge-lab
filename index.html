@@ -26,6 +26,27 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .scroll{overflow-x:auto}a{color:var(--blue2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+dfn.g{font-style:normal;text-decoration:underline dotted;text-decoration-color:var(--magt);text-underline-offset:3px;cursor:help;border-radius:3px}
+dfn.g:hover,dfn.g:focus-visible{background:color-mix(in srgb,var(--magt) 12%,transparent);outline:none}
+#gtip{position:absolute;z-index:80;max-width:min(340px,calc(100vw - 24px));background:var(--blue);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#gtip b{display:block;font:800 15px "Red Hat Display",sans-serif;margin-bottom:4px;color:#ff8fb6}
+#gtip a{color:#c3cdee;font-size:13px;display:inline-block;margin-top:6px}
+.words{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+.words>b{font:800 16px "Red Hat Display",sans-serif;color:var(--magt)}
+.words dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:10px 0}
+.words dt{font-weight:700}.words dd{margin:0;color:var(--ink)}
+@media(max-width:600px){.words dl{grid-template-columns:1fr;gap:2px}.words dd{margin-bottom:8px}}
+.tw{overflow-x:auto;margin:0 0 12px}
+table.wex{border-collapse:collapse;font-size:14px;min-width:560px}
+table.wex th,table.wex td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+@media(max-width:600px){table.wex{min-width:0;width:100%}table.wex thead{display:none}table.wex tr{display:block;border:1.5px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px}table.wex td{display:block;border:0;padding:4px 0}table.wex td::before{content:attr(data-l);display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}}
+table.wex td:nth-child(3){font:800 16px "Red Hat Display",sans-serif;color:var(--magt);white-space:nowrap}
+#gq{width:100%;max-width:520px;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:500 16px "Red Hat Text",sans-serif;margin-bottom:18px}
+#glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin:0}
+#glist div{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+#glist dt{font:800 16px "Red Hat Display",sans-serif;margin-bottom:4px}#glist dd{margin:0;color:var(--mute);font-size:15px}
+</style>
 </head>
 <body>
 <style>
@@ -61,7 +82,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
   <nav>
     <h4>Start</h4>
     <a href="#home">My journey</a>
-    <a href="#videos">Video lessons <span class="new">New</span></a>
+    <a href="#videos">Video lessons</a>
+    <a href="#glossary">Glossary <span class="new">New</span></a>
     <a href="#school">Trading School</a>
     <h4>Learn and play</h4>
     <a href="#course">DeltaTrend course</a>
@@ -260,8 +282,14 @@ details.notes>.nb{padding:0 14px 6px}
 </style>
 <section class="band" id="videos" data-view="videos"><div class="wrap">
   <h2>Video lessons</h2>
-  <p class="lede">Every lesson as a narrated 2–4 minute video with subtitles. Watch, then play the level to lock it in. Each video also sits at the top of its lesson.</p>
+  <p class="lede">Every lesson as a narrated 2–5 minute video with subtitles. Watch, then play the level to lock it in. Each video also sits at the top of its lesson.</p>
   <div id="vlib"></div>
+</div></section>
+<section class="band" id="glossary" data-view="glossary" hidden><div class="wrap">
+  <h2>Glossary</h2>
+  <p class="lede">Every trading and stats term used on this site, in plain words. In lessons, tap a word with a dotted underline to see its meaning on the spot.</p>
+  <input id="gq" type="search" placeholder="Search a term, e.g. z-score" aria-label="Search the glossary">
+  <dl id="glist"></dl>
 </div></section>
 <section class="band" id="play" data-view="home"><div class="wrap">
   <h2>My journey</h2>
@@ -325,11 +353,49 @@ Show me a data-quality report: missing bars, roll dates, session gaps.</pre>
 
   <details class="les cr" data-k="c2"><summary><span class="num">2</span><h3>Turning data into meaning: feature engineering</h3></summary><div class="body">
     <div class="src"><span class="h">From the channel · <a href="https://www.youtube.com/watch?v=TEVRiSNxs50">The Quant Process 02</a></span>
-      Feature engineering means transforming raw financial data into features with predictive value for some outcome. The episode covers categories of features, common ways to transform time series into features, and argues that "discretion can't be coded" is wrong: discretionary trading is feature engineering and multi-dimensional pattern recognition done in your head, which machines can do faster. Exercise: sketch a visual pattern you've never quantified, then use the episode's logic tree to try different ways of turning it into a number until it matches your original idea.</div>
-    <h4>Feature categories</h4>
-    <div class="chips"><span>Trend / direction</span><span>Momentum / extension</span><span>Volatility / range</span><span>Location vs. levels</span><span>Candle shape</span><span>Volume / order flow</span><span>Time / calendar</span><span>Cross-market</span></div>
-    <h4>The transformation ladder</h4>
-    <p>Raw value → <b>change</b> (return, difference) → <b>normalise</b> (divide by ATR or volatility, z-score) → <b>rank</b> (percentile vs. its own history) → optionally <b>bucket</b> (low/mid/high). Normalising matters: a 20-point move means something different in a calm and a wild market.</p>
+      <b>In one sentence:</b> feature engineering means turning what you see on a chart into numbers a computer can test. The episode's big claim: when a chart trader "sees" a strong trend, their brain is measuring something. Write that measurement down as a number and you can test it on years of data in seconds.</div>
+    <div class="words"><b>Words in this lesson</b><dl>
+      <dt>Bar</dt><dd>One 5-minute slice of price: its open, high, low and close.</dd>
+      <dt>Feature</dt><dd>One number calculated at every bar that describes the market right now, like a thermometer reading.</dd>
+      <dt>Forward return</dt><dd>How far price moved <i>after</i> that bar, e.g. over the next hour. What you try to predict.</dd>
+      <dt>ATR</dt><dd>Average true range: the average size of a bar lately. ATR 12 = a typical bar moves 12 points.</dd>
+      <dt>Normalise</dt><dd>Divide by ATR so a number means the same in calm and wild markets.</dd>
+      <dt>Standard deviation</dt><dd>How far values usually swing around their average.</dd>
+      <dt>Z-score</dt><dd>How many of those normal swings price is from its average. +2 = unusually high.</dd>
+      <dt>Percentile</dt><dd>Where a value ranks in its own history. 95th = bigger than 95% of the past.</dd>
+      <dt>Look-ahead</dt><dd>Accidentally using information you wouldn't have had yet. Makes tests look fake-good.</dd>
+    </dl><span class="small">Tip: anywhere on the site, tap a word with a dotted underline to see what it means.</span></div>
+    <h4>What a feature is</h4>
+    <p>A thermometer reading is one number that describes your body right now. A feature is the same idea for the market: one number, calculated at every bar, that describes what the chart looks like at that moment. The point is to then ask: <b>at past moments with a similar reading, what happened next?</b></p>
+    <h4>Worked example: one moment on the Nasdaq chart</h4>
+    <p>It's 10:35. The last 14 bars moved about 12 points each, so ATR = 12.</p>
+    <div class="tw"><table class="wex"><thead><tr><th>Feature</th><th>How it's worked out</th><th>Value</th><th>What it tells you</th></tr></thead><tbody>
+      <tr><td data-l="Feature"><b>Trend</b></td><td data-l="How it's worked out">Best-fit straight line through the last 20 closes rises 3 points per bar. 3 ÷ ATR 12</td><td data-l="Value">0.25</td><td data-l="What it tells you">Gently rising: each bar adds about a quarter of a normal bar</td></tr>
+      <tr><td data-l="Feature"><b>Compression</b></td><td data-l="How it's worked out">Last 10 bars' range is 40 points; the usual 10-bar range is 100. 40 ÷ 100</td><td data-l="Value">0.4</td><td data-l="What it tells you">Unusually quiet: the market is coiling up</td></tr>
+      <tr><td data-l="Feature"><b>Extension</b></td><td data-l="How it's worked out">Price 18,060; 20-bar average 18,000; standard deviation 24. (18,060 − 18,000) ÷ 24</td><td data-l="Value">+2.5</td><td data-l="What it tells you">Stretched far above normal</td></tr>
+    </tbody></table></div>
+    <p>Then comes the real test. Find every past moment with similar readings and look at the <b>forward return</b>: what price did over the next hour. If it's consistently different from an ordinary hour, the feature has predictive value. Most features don't, and that's normal.</p>
+    <h4>Kinds of features</h4>
+    <ul class="kinds">
+      <li><b>Trend / direction:</b> which way price is moving, and how steadily.</li>
+      <li><b>Momentum / extension:</b> how far and fast it has moved, and whether it looks stretched.</li>
+      <li><b>Volatility / range:</b> how big the swings are right now.</li>
+      <li><b>Location vs. levels:</b> where price sits versus yesterday's high, today's open or round numbers.</li>
+      <li><b>Candle shape:</b> long wicks, big bodies, closing near the high or low.</li>
+      <li><b>Volume / order flow:</b> how much is trading, and whether buyers or sellers are pushing.</li>
+      <li><b>Time / calendar:</b> time of day, day of week, just before big news.</li>
+      <li><b>Cross-market:</b> what related markets are doing, like bonds, the dollar or other indexes.</li>
+    </ul>
+    <h4>The transformation ladder: making a number useful</h4>
+    <ol class="ladder">
+      <li><b>Raw value:</b> price is 18,060. Useless on its own: is that high or low?</li>
+      <li><b>Change:</b> price rose 30 points in the last hour. Better, but 30 points is big on a calm day and tiny on a wild one.</li>
+      <li><b>Normalise:</b> 30 ÷ ATR 12 = 2.5 normal bars. Now it means the same in calm and wild markets.</li>
+      <li><b>Rank:</b> compared with every past hour, 2.5 sits at the 95th percentile: bigger than 95% of history.</li>
+      <li><b>Bucket</b> (optional): call it "high". Now you can compare what happened after high, medium and low readings.</li>
+    </ol>
+    <h4>The one rule: no peeking at the future</h4>
+    <p>Each feature may only use prices that existed when that bar closed. The classic mistake is using the whole day's high at 10:35, when the day isn't over yet. That's <b>look-ahead</b>, and it makes a backtest look amazing and completely fake. The fix: use the highest price <i>so far</i>.</p>
     <h4>Logic tree: from a pattern you "see" to numbers</h4>
     <div class="tree"><label for="pat" class="small">Pick something you'd spot on a chart</label><select id="pat"></select><div id="patOut"></div></div>
     <div class="codehead"><b>QuantPad prompt: build and inspect features</b><button class="cp" data-t="q2">Copy</button></div>
@@ -340,7 +406,8 @@ Show me a data-quality report: missing bars, roll dates, session gaps.</pre>
 Plot each feature's distribution, check for look-ahead (each value must use
 only data up to that bar's close), and show the rank correlation of each
 feature with the next 12-bar forward return.</pre>
-    <div class="hw"><b>Homework (from the episode):</b> sketch one pattern you trade by eye. Write three different numeric versions of it using the logic tree, and keep the one that best matches what you actually see.</div>
+    <p class="small"><b>What this prompt asks for, in plain words:</b> calculate the three features from the worked example on your older (in-sample) data, draw a chart of how often each value happens (its distribution), double-check nothing peeks at the future, and measure whether higher readings tend to come before higher returns over the next hour (12 five-minute bars).</p>
+    <div class="hw"><b>Homework:</b> pick one pattern you spot by eye, like "price is coiling". Write three different ways to turn it into a number using the ladder above, and keep the one that best matches what you actually see on the chart.</div>
     <label class="mark"><input type="checkbox"> Mark module done</label>
   </div></details>
 
@@ -2158,6 +2225,121 @@ LV.push(
   const h=document.querySelector('#reality .lede');if(h){const b=document.createElement('button');b.className='playlv';b.style.marginTop='10px';b.textContent='Play "Influencer or evidence?" (level 4)';b.onclick=()=>startLevel(3,true);h.after(b)}
 })();
 
+}
+</script>
+<script>
+const GLOSS=[
+['Bar (candle)',['bar','candle','candlestick'],'One time slice of price, for example 5 minutes, recorded as four numbers: open, high, low and close.'],
+['OHLC',['OHLC'],'Open, high, low, close: the four prices that make up one bar.'],
+['Feature',['feature'],'A single number you calculate at every bar to describe what the market looks like right now. Like a thermometer reading: "trend strength = 1.8".'],
+['Feature engineering',['feature engineering'],'Turning raw prices into useful numbers (features) that might help predict what happens next.'],
+['Forward return',['forward return'],'How far price moved after a given bar, for example over the next 12 bars. This is usually what you try to predict.'],
+['Return',['return'],'The change in price, usually as a percentage. From 100 to 102 is a +2% return.'],
+['Predictive value',['predictive value','predictive power'],'Whether a number tells you anything useful about what happens next. Most features have none.'],
+['Time series',['time series'],'Data recorded in time order, like a price every 5 minutes.'],
+['ATR (average true range)',['ATR','average true range'],'The average size of a bar over recent bars (often 14). It measures how jumpy the market is. ATR 10 = a typical bar moves about 10 points.'],
+['Volatility',['volatility','volatile'],'How much price swings around. High volatility = big, fast moves.'],
+['Range',['range'],'Highest price minus lowest price over a period. A 10-bar range is the distance from the top to the bottom of the last 10 bars.'],
+['Normalise',['normalise','normalize','normalised','normalized','normalising','normalizing'],'Rescale a number so it means the same in calm and wild markets, usually by dividing by ATR or volatility. A 20-point move is huge when ATR is 5, tiny when ATR is 40.'],
+['Average (mean)',['moving average','20-bar mean','20-bar average'],'Add up the last N values and divide by N. A 20-bar average is the average close of the last 20 bars.'],
+['Standard deviation',['standard deviation','std'],'How far values usually swing around their average. Small = values stay close to the average; big = they spread out.'],
+['Z-score',['z-score','zscore'],'(value − average) ÷ standard deviation: how many "normal swings" a value is from its average. 0 = average, +2 = unusually high, −2 = unusually low.'],
+['Percentile',['percentile','percentile rank'],'Where a value sits compared with its own history. 90th percentile = higher than 90% of past readings.'],
+['Rank',['rank'],'Ordering values from smallest to largest. Ranking a feature turns it into a percentile, which ignores extreme outliers.'],
+['Bucket',['bucket'],'Sorting values into a few groups, such as low, medium and high, so you can compare results per group.'],
+['Quintile',['quintile'],'One of five equal-sized groups. The top quintile is the highest 20% of values.'],
+['Slope (regression slope)',['slope','linear-regression slope','regression slope','linear regression'],'Draw the best-fitting straight line through recent prices. The slope is how many points per bar that line rises (positive) or falls (negative).'],
+['Distribution',['distribution'],'The spread of all values a number has taken, usually drawn as a histogram: how often each value happened.'],
+['Correlation',['correlation','correlated','uncorrelated'],'How strongly two things move together, from −1 (opposite) through 0 (unrelated) to +1 (together).'],
+['Rank correlation',['rank correlation'],'Correlation measured on ranks instead of raw values: do higher feature readings tend to come with higher forward returns? In trading, even 0.03 can matter.'],
+['Look-ahead bias',['look-ahead','look-ahead bias','lookahead'],'Accidentally using information you would not have had at that moment, such as the day\'s high while the day is still going. It makes backtests look amazing and fake.'],
+['In-sample',['in-sample','in sample'],'The older data you are allowed to explore and build ideas on.'],
+['Out-of-sample',['out-of-sample','out of sample','OOS'],'Newer data you lock away and use only once, at the end, to check that an idea still works on data it has never seen.'],
+['Backtest',['backtest','backtesting'],'Simulating a trading rule on historical data to see how it would have done.'],
+['Edge',['edge'],'A real, repeatable advantage: positive expected profit per trade after costs, that holds on data you did not use to find it.'],
+['Expectancy',['expectancy','expected value'],'Average profit per trade: win rate × average win − loss rate × average loss − costs.'],
+['Win rate',['win rate'],'The percentage of trades that make money. Meaningless on its own without the size of wins and losses.'],
+['Drawdown',['drawdown','max drawdown','maximum drawdown'],'The drop from the account\'s highest point to its lowest point afterwards. A 20% drawdown means you fell 20% below your peak.'],
+['Sharpe ratio',['Sharpe','Sharpe ratio'],'Return divided by volatility: how much you earn per unit of bumpiness. Above 1 is good for a single strategy.'],
+['Kelly criterion',['Kelly','Kelly criterion','half-Kelly'],'A formula for the bet size that grows money fastest in theory. It is very aggressive, so professionals use half of it or less.'],
+['T-statistic',['t-stat','t-statistic','t-statistics'],'How many "standard errors" a result is away from zero. Bigger = less likely to be luck. For new trading findings, aim for above about 3.'],
+['P-value',['p-value'],'The chance of seeing a result this good by pure luck if there were no real effect. Smaller is better.'],
+['Overfitting',['overfitting','overfit','curve-fitting','curve fitting'],'Tuning a strategy so closely to past data that it fits the noise, not a real pattern, and then fails on new data.'],
+['Multiple testing',['multiple testing','data mining','data-mining'],'Trying many ideas until one looks good. With enough tries, something always looks great by luck.'],
+['Survivorship bias',['survivorship bias','survivorship'],'Testing only on things that still exist today (e.g. stocks that did not go bust), which makes results look better than reality.'],
+['Slippage',['slippage'],'The difference between the price you expected and the price you actually got.'],
+['Spread (bid-ask)',['spread','bid-ask spread'],'The gap between the best price buyers offer (bid) and the best price sellers ask. Crossing it is a cost on every trade.'],
+['Bid / ask',['bid and ask','bid/ask'],'Bid: the highest price someone will pay right now. Ask: the lowest price someone will sell for.'],
+['Order book',['order book'],'The list of all waiting buy orders and sell orders at each price.'],
+['Market order',['market order'],'An order to trade immediately at the best available price. Fast, but you pay the spread.'],
+['Limit order',['limit order'],'An order to trade only at your price or better. You may not get filled.'],
+['Futures contract',['futures','futures contract','contract'],'An agreement to buy or sell something at a set price on a future date. Traders use them for leveraged exposure to indexes, oil, gold and more.'],
+['Margin',['margin'],'A deposit that lets you control a much bigger position. It is not your maximum risk: you can lose more than the margin.'],
+['Leverage',['leverage','leveraged'],'Controlling a position bigger than your money. It multiplies gains and losses.'],
+['Liquidity',['liquidity','liquid'],'How easily you can trade without moving the price. Liquid markets have tight spreads and many orders.'],
+['Alpha',['alpha'],'Return that comes from skill or an edge, beyond what the market itself gave.'],
+['Alpha decay',['alpha decay'],'An edge shrinking over time as more people find and trade it.'],
+['Momentum',['momentum','trend-following','trend following'],'The tendency for things that have been rising to keep rising for a while (and falling to keep falling).'],
+['Mean reversion',['mean reversion','mean-reversion','mean-reverting'],'The tendency for prices that moved far from normal to snap back towards their average.'],
+['Regime',['regime'],'A period with a distinct market character, such as calm vs. wild or trending vs. choppy.'],
+['Event',['event study','event-defining'],'A specific moment worth studying, defined by a rule, such as "a bar that moves more than 2× normal".'],
+['MFE / MAE',['MFE','MAE','maximum favourable excursion','maximum adverse excursion'],'MFE: the best a trade got before you exited. MAE: the worst it got. They show where stops and targets should go.'],
+['Triple barrier',['triple barrier','triple-barrier'],'Labelling each trade by which comes first: profit target, stop loss, or time running out.'],
+['Paper trading',['paper trade','paper trading'],'Trading with fake money in real time to test execution before risking real money.'],
+['Risk premium',['risk premium'],'Extra return you get paid for holding a risk others want to avoid.'],
+['Counterparty',['counterparty','other side of the trade','other side of my trade'],'The person or firm taking the opposite side of your trade. Ask why they keep losing to you.'],
+['Walk-forward',['walk-forward','walk forward'],'Repeatedly building on one window of data and testing on the next, moving forward through time.'],
+['Monte Carlo',['Monte Carlo'],'Running thousands of random simulations to see the range of possible outcomes.'],
+['Prop firm',['prop firm','prop trading','proprietary trading'],'Proprietary trading: a firm trading its own money. Retail "prop firms" instead sell paid evaluations.'],
+['Trailing drawdown',['trailing drawdown','trailing limit','trailing limits'],'A loss limit that moves up as your account makes new highs, so it gets tighter as you win.'],
+['Order flow',['order flow'],'The stream of buy and sell orders hitting the market, and who is aggressive.'],
+['CUSUM filter',['CUSUM'],'A rule that triggers an event once the total move since the last event passes a threshold.'],
+['Basis point',['basis point','bps'],'One hundredth of a percent (0.01%).'],
+['Sample size',['sample size'],'How many examples (trades, events) your conclusion rests on. Thirty trades proves almost nothing; aim for hundreds.'],
+['Continuous contract',['continuous contract','back-adjusted'],'Futures expire, so data vendors stitch contracts together into one long price history. Back-adjusted means old prices are shifted so the joins don\'t create fake jumps.'],
+['Contract roll',['contract roll','contract rolls'],'Switching from an expiring futures contract to the next one.'],
+['Discretionary trading',['discretionary','discretion'],'Trading by judgement and chart reading rather than fixed, coded rules.'],
+['Systematic trading',['systematic trading','systematic'],'Trading with fixed rules, usually tested and run by computer.'],
+];
+
+{
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const map=new Map();const alts=[];
+GLOSS.forEach((g,i)=>g[1].forEach(a=>{map.set(a.toLowerCase(),i);alts.push(a)}));
+alts.sort((a,b)=>b.length-a.length);
+const RX=new RegExp('(?<![A-Za-z0-9-])('+alts.map(esc).join('|')+')(?:es|s)?(?![A-Za-z0-9-])','gi');
+const SKIP=new Set(['PRE','CODE','A','BUTTON','SELECT','OPTION','TEXTAREA','INPUT','LABEL','SCRIPT','STYLE','SVG','CANVAS','DFN','H1','H2','H3','H4','SUMMARY','VIDEO','DT','TH']);
+function wrap(root){
+  const used=new Set();const nodes=[];
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){for(let p=n.parentElement;p&&p!==root.parentElement;p=p.parentElement){if(SKIP.has(p.tagName)||p.classList.contains('words')||p.classList.contains('vwrap')||p.classList.contains('vcap'))return NodeFilter.FILTER_REJECT}return n.nodeValue.trim().length>2?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const t=n.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
+    while((m=RX.exec(t))){
+      const i=map.get(m[1].toLowerCase());if(i===undefined||used.has(i))continue;
+      used.add(i);frag=frag||document.createDocumentFragment();
+      frag.append(t.slice(last,m.index));
+      const d=document.createElement('dfn');d.className='g';d.tabIndex=0;d.dataset.g=i;d.textContent=m[0];frag.append(d);last=m.index+m[0].length;
+    }
+    if(frag){frag.append(t.slice(last));n.replaceWith(frag)}
+  });
+}
+document.querySelectorAll('.les .body, [data-view="reality"], [data-view="playbook"], [data-view="ideas"], [data-view="scorecard"]').forEach(wrap);
+const tip=document.createElement('div');tip.id='gtip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
+let curEl=null;
+function show(el){const g=GLOSS[+el.dataset.g];tip.innerHTML='';const b=document.createElement('b');b.textContent=g[0];const p=document.createElement('div');p.textContent=g[2];const a=document.createElement('a');a.href='#glossary';a.textContent='All terms →';tip.append(b,p,a);tip.hidden=false;
+  const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.left+scrollX+r.width/2-tw/2;x=Math.max(scrollX+12,Math.min(x,scrollX+innerWidth-tw-12));let y=r.bottom+scrollY+8;if(r.bottom+th+16>innerHeight&&r.top>th+16)y=r.top+scrollY-th-8;tip.style.left=x+'px';tip.style.top=y+'px';curEl=el}
+function hide(){tip.hidden=true;curEl=null}
+document.addEventListener('click',e=>{const d=e.target.closest('dfn.g');if(d){e.preventDefault();curEl===d?hide():show(d);return}if(!e.target.closest('#gtip'))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();const d=e.target.closest&&e.target.closest('dfn.g');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();curEl===d?hide():show(d)}});
+document.addEventListener('mouseover',e=>{const d=e.target.closest('dfn.g');if(d&&matchMedia('(hover:hover)').matches)show(d)});
+document.addEventListener('mouseout',e=>{const d=e.target.closest('dfn.g');if(d&&matchMedia('(hover:hover)').matches&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#gtip,dfn.g')))hide()});
+tip.addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)hide()});
+window.addEventListener('hashchange',hide);
+const list=document.getElementById('glist'),q=document.getElementById('gq');
+const sorted=GLOSS.map((g,i)=>[g,i]).sort((a,b)=>a[0][0].localeCompare(b[0][0]));
+function render(){const s=q.value.trim().toLowerCase();list.innerHTML='';sorted.forEach(([g])=>{if(s&&!(g[0]+' '+g[1].join(' ')+' '+g[2]).toLowerCase().includes(s))return;const d=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=g[0];dd.textContent=g[2];d.append(dt,dd);list.append(d)})}
+q.addEventListener('input',render);render();
 }
 </script>
 <script>
