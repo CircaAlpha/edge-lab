@@ -1,8 +1,8 @@
 @echo off
-title Edge Lab
+title null-edge
 cd /d "%~dp0"
 echo ==================================================
-echo   Edge Lab - setup and launch
+echo   null-edge - setup and launch
 echo ==================================================
 echo.
 
@@ -27,7 +27,7 @@ if errorlevel 1 goto :pipfail
 
 rem ---- 4. Open the site and the notebook ----
 echo.
-echo Opening the Edge Lab site in your browser...
+echo Opening the null-edge site in your browser...
 start "" "%~dp0index.html"
 echo Starting Jupyter with the research notebook...
 echo (Keep this window open while you work. Close it to stop Jupyter.)

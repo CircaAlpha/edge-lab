@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Edge Lab</title>
+<title>null-edge · learn quant trading the honest way</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -57,11 +57,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 <div id="mtop"><button id="mMenu" aria-controls="side" aria-expanded="false">☰ Menu</button><b id="mTitle">Home</b></div>
 <div id="scrim"></div>
 <aside id="side" aria-label="Site navigation">
-  <a class="brand" href="#home"><i>E</i>Edge Lab</a>
+  <a class="brand" href="#home"><i>∅</i>null-edge</a>
   <nav>
     <h4>Start</h4>
     <a href="#home">My journey</a>
-    <a href="#school">Trading School <span class="new">New</span></a>
+    <a href="#videos">Video lessons <span class="new">New</span></a>
+    <a href="#school">Trading School</a>
     <h4>Learn and play</h4>
     <a href="#course">DeltaTrend course</a>
     <a href="#learn">Core lessons</a>
@@ -98,7 +99,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 @media(min-width:821px){.kpis{display:flex;flex-direction:column;gap:14px}}
 </style>
 <header class="band hero" data-view="learn"><div class="wrap">
-  <h1>Edge Lab: quant trading without the hype</h1>
+  <h1>null-edge: quant trading without the hype</h1>
   <p class="lede">The first lesson, live. We generate a fake market of pure random noise, test hundreds of strategies on it, and send the best-looking backtest "live". Watch what happens after the line.</p>
   <div class="exp">
     <div class="fig" id="ofig"><svg id="osvg" role="img" aria-label="Equity curves of tested strategies; best backtest highlighted"></svg></div>
@@ -236,9 +237,35 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 @keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.4)}100%{transform:scale(1);opacity:1}}
 @media(max-width:600px){.pcard{grid-template-columns:auto minmax(0,1fr)}.pstats{grid-column:1/-1;justify-content:flex-start}.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style>
+.vwrap{max-width:860px;margin:2px 0 16px}
+.vwrap video{width:100%;aspect-ratio:16/9;border-radius:14px;background:#0b1f4b;display:block;box-shadow:0 10px 28px rgba(11,31,75,.18)}
+.vcap{font-size:13px;color:var(--mute);margin-top:8px}
+details.notes{border:1.5px solid var(--line);border-radius:12px;margin:10px 0 12px;background:var(--panel)}
+details.notes>summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;list-style:none}
+details.notes>summary::-webkit-details-marker{display:none}
+details.notes>summary::before{content:"+ ";color:var(--magt)}details.notes[open]>summary::before{content:"− "}
+details.notes>.nb{padding:0 14px 6px}
+#videos .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+#videos .vcard{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+#videos .vcard video{width:100%;aspect-ratio:16/9;display:block;background:#0b1f4b}
+#videos .vcard .vb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+#videos .vcard .k{font-size:13px;font-weight:700;color:var(--magt)}
+#videos .vcard b{font:800 17px/1.25 "Red Hat Display",sans-serif}
+#videos .vcard .acts{display:flex;gap:8px;flex-wrap:wrap}
+#videos .vcard .acts a,#videos .vcard .acts button{font:700 13px "Red Hat Text",sans-serif;min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+#videos .vcard .acts a{border:1.5px solid var(--line);color:var(--ink)}
+#videos .vcard .acts button{background:#e0115f;color:#fff;border:0}
+#videos h3.wv{margin:26px 0 12px;font-size:20px;color:var(--magt)}
+</style>
+<section class="band" id="videos" data-view="videos"><div class="wrap">
+  <h2>Video lessons</h2>
+  <p class="lede">Every lesson as a narrated 2–4 minute video with subtitles. Watch, then play the level to lock it in. Each video also sits at the top of its lesson.</p>
+  <div id="vlib"></div>
+</div></section>
 <section class="band" id="play" data-view="home"><div class="wrap">
   <h2>My journey</h2>
-  <p class="lede">Every lesson is a level. Read it, play it, earn stars. This map is your progress through the whole course, from myths to your first real trading system.</p>
+  <p class="lede">Every lesson is a level. Watch it, play it, earn stars. This map is your progress through the whole course, from myths to your first real trading system.</p>
   <div class="pcard" id="qCard"></div>
   <div class="qnext" id="qNext"></div>
   <div id="qMap"></div>
@@ -436,14 +463,14 @@ ATR percentile, Minutes since open.</pre>
   <details class="les" style="margin-top:12px"><summary><span class="num">py</span><h3>Full notebook script (copy into Colab)</h3></summary><div class="body" style="padding-left:18px">
     <div class="codehead"><b>edge_lab_free.py</b><button class="cp" data-t="pyFull">Copy</button></div>
     <pre id="pyFull"># %% [markdown]
-# # Edge Lab: free quant research notebook
+# # null-edge: free quant research notebook
 # A free, do-it-yourself version of the QuantPad workflow from DeltaTrend Trading's
 # "The Quant Process" series: data -&gt; features -&gt; events -&gt; context -&gt; backtest -&gt;
 # one-time out-of-sample test -&gt; export.
 #
 # **How to use (Google Colab):** set the SETTINGS cell, then Runtime -&gt; Run all.
-# At the end, two files download: `prices.csv` (for Edge Lab's Research lab) and
-# `trades.csv` (for Edge Lab's Trade lab).
+# At the end, two files download: `prices.csv` (for null-edge's Research lab) and
+# `trades.csv` (for null-edge's Trade lab).
 #
 # Educational only. Not financial advice.
 
@@ -685,7 +712,7 @@ else:
     print("Vault closed. Set OPEN_VAULT = True once, when you're finished tweaking.")
 
 # %% [markdown]
-# ## Export for Edge Lab (Research lab + Trade lab)
+# ## Export for null-edge (Research lab + Trade lab)
 
 # %%
 prices = df.copy(); prices.index.name = "Date"
@@ -711,7 +738,7 @@ try:
     from google.colab import files
     files.download(os.path.join(OUT, "prices.csv")); files.download(os.path.join(OUT, "trades.csv"))
 except Exception:
-    print("Files are in the output folder. Load them into Edge Lab (index.html).")
+    print("Files are in the output folder. Load them into null-edge (index.html).")
 </pre>
   </div></details>
   <p class="small">Limits of the free route: intraday history from Yahoo is short, there's no free order-flow or tick data, and yfinance is unofficial, so it can break or rate-limit. For serious intraday futures work, spend some of Databento's free credits on 1-minute bars (the notebook has a cell for it).</p>
@@ -1846,13 +1873,13 @@ function renderMap(){
   const {r,nx}=rankOf(P.xp),pct=nx?(P.xp-r[0])/(nx[0]-r[0])*100:100,done=LV.filter((_,i)=>P.done[i]).length,stars=Object.values(P.stars).reduce((a,b)=>a+b,0),op=Math.round(done/LV.length*100);
   $q('qCard').innerHTML=`${BOT}<div class="prank"><b>${qesc(r[1])}</b><span>${P.xp.toLocaleString('en-US')} XP${nx?` · ${(nx[0]-P.xp).toLocaleString('en-US')} to ${qesc(nx[1])}`:' · max rank'}</span><div class="xpbar"><i style="width:${pct}%"></i></div></div><div class="pstats"><span>${done}/${LV.length} levels</span><span>${stars}/${LV.length*3} ★</span><span class="fl">${P.streak} day streak</span></div><div class="overall"><span>Course progress</span><div class="xpbar"><i style="width:${op}%;background:linear-gradient(90deg,#2a6bff,#7fe3ff)"></i></div><b style="color:#fff">${op}%</b></div>`;
   const n=nextLevel();
-  $q('qNext').innerHTML=n<0?`<div><span class="k">All unlocked levels complete</span><b>${done===LV.length?'You finished the whole journey!':'Unlock the rest to keep going'}</b><span class="s">Replay any level for more stars, or start building your first system in the Research lab.</span></div><div class="acts"><a href="#freelab">Open Research lab</a></div>`:`<div><span class="k">Next up · ${qesc(WORLDS[LV[n].w][0])}</span><b>Level ${n+1}: ${qesc(LV[n].t)}</b><span class="s">Read the lesson first, then play the level to lock it in.</span></div><div class="acts"><a href="${readHref(LV[n])}">Read lesson</a><button data-play="${n}">Play level ${n+1}</button></div>`;
+  $q('qNext').innerHTML=n<0?`<div><span class="k">All unlocked levels complete</span><b>${done===LV.length?'You finished the whole journey!':'Unlock the rest to keep going'}</b><span class="s">Replay any level for more stars, or start building your first system in the Research lab.</span></div><div class="acts"><a href="#freelab">Open Research lab</a></div>`:`<div><span class="k">Next up · ${qesc(WORLDS[LV[n].w][0])}</span><b>Level ${n+1}: ${qesc(LV[n].t)}</b><span class="s">Watch the short lesson video, then play the level to lock it in.</span></div><div class="acts"><a href="${readHref(LV[n])}">Watch lesson</a><button data-play="${n}">Play level ${n+1}</button></div>`;
   $q('qBadges').innerHTML=BADGES.map(([id,nm,d])=>`<span class="badge ${P.badges.includes(id)?'got':''}" title="${qesc(d)}">${qesc(nm)}</span>`).join('');
   $q('qSound').textContent='Sound: '+(P.sound?'on':'off');$q('qAll').textContent=P.all?'Lock to progress order':'Unlock all levels';
   const lock='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#c3cdee"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#c3cdee" stroke-width="2.5"/></svg>';
   $q('qMap').innerHTML=WORLDS.map((w,wi)=>{const ids=LV.map((l,i)=>l.w===wi?i:-1).filter(i=>i>=0),wd=ids.filter(i=>P.done[i]).length;
     return `<div class="world"><h3>${qesc(w[0])}</h3><span>${qesc(w[1])}</span><span class="wp">${wd}/${ids.length} done</span></div><div class="path">${ids.map(i=>{const l=LV[i],u=unlocked(i);
-      return `<div class="node ${P.done[i]?'done':''} ${u?'':'lock'} ${i===n?'next':''} ${l.boss?'boss':''}">${l.boss?'<span class="tag">BOSS</span>':''}<button class="ball" data-play="${i}" aria-label="Play level ${i+1}: ${qesc(l.t)}${u?'':' (locked)'}">${u?i+1:lock}</button><span class="nm">${qesc(l.t)}</span><span class="st">${'★'.repeat(P.stars[i]||0)}${'☆'.repeat(3-(P.stars[i]||0))}</span><span class="acts"><a href="${readHref(l)}">Read</a><button data-play="${i}">${P.done[i]?'Replay':'Play'}</button></span></div>`}).join('')}</div>`}).join('');
+      return `<div class="node ${P.done[i]?'done':''} ${u?'':'lock'} ${i===n?'next':''} ${l.boss?'boss':''}">${l.boss?'<span class="tag">BOSS</span>':''}<button class="ball" data-play="${i}" aria-label="Play level ${i+1}: ${qesc(l.t)}${u?'':' (locked)'}">${u?i+1:lock}</button><span class="nm">${qesc(l.t)}</span><span class="st">${'★'.repeat(P.stars[i]||0)}${'☆'.repeat(3-(P.stars[i]||0))}</span><span class="acts"><a href="${readHref(l)}">Watch</a><button data-play="${i}">${P.done[i]?'Replay':'Play'}</button></span></div>`}).join('')}</div>`}).join('');
 }
 /* ---------- game loop ---------- */
 let S=null,IV=[],TO=[];
@@ -2104,6 +2131,20 @@ LV.push(
   renderMap();
   document.getElementById('play').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){SFX.click();startLevel(+b.dataset.play)}});
   LV.forEach(l=>{const d=document.querySelector(`details[data-k="${l.src}"]`);if(d&&!d.id)d.id='m-'+l.src});
+  const vid=i=>`videos/L${String(i+1).padStart(2,'0')}.mp4`,pst=i=>`videos/L${String(i+1).padStart(2,'0')}.jpg`;
+  LV.forEach((l,i)=>{
+    const vw=document.createElement('div');vw.className='vwrap';vw.innerHTML=`<video src="${vid(i)}" poster="${pst(i)}" controls playsinline preload="none"></video><div class="vcap">Video lesson · Level ${i+1}: ${qesc(l.t)}</div>`;
+    if(l.src==='hype'){const h2=document.querySelector('#reality .lede');if(h2)h2.after(vw);return}
+    const body=document.querySelector(`details[data-k="${l.src}"] .body`);if(!body)return;
+    const keep=new Set([...body.querySelectorAll(':scope > .playlv, :scope > .mark')]);
+    const nd=document.createElement('details');nd.className='notes';nd.innerHTML='<summary>Read the full notes</summary><div class="nb"></div>';const nb=nd.querySelector('.nb');
+    [...body.children].forEach(ch=>{if(!keep.has(ch))nb.appendChild(ch)});
+    body.prepend(vw);const pl=body.querySelector(':scope > .playlv');if(pl)vw.after(pl);(pl||vw).after(nd);
+  });
+  $q('vlib').innerHTML=WORLDS.map((w,wi)=>`<h3 class="wv">${qesc(w[0])}</h3><div class="vgrid">${LV.map((l,i)=>l.w!==wi?'':`<div class="vcard"><video src="${vid(i)}" poster="${pst(i)}" controls playsinline preload="none"></video><div class="vb"><span class="k">Level ${i+1}</span><b>${qesc(l.t)}</b><span class="acts"><a href="${readHref(l)}">Open lesson</a><button data-play="${i}">Play level ${i+1}</button></span></div></div>`).join('')}</div>`).join('');
+  $q('vlib').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){SFX.click();startLevel(+b.dataset.play,true)}});
+  document.addEventListener('play',e=>{if(e.target.tagName!=='VIDEO')return;document.querySelectorAll('video').forEach(v=>{if(v!==e.target&&!v.paused)v.pause()})},true);
+  window.addEventListener('hashchange',()=>document.querySelectorAll('video').forEach(v=>v.pause()));
   const openHash=()=>{const hs=location.hash;if(hs.startsWith('#m-')){const d=document.getElementById(hs.slice(1));if(d&&d.tagName==='DETAILS')d.open=true}};window.addEventListener('hashchange',openHash);openHash();
   $q('qSound').onclick=()=>{P.sound=!P.sound;qsave();if(!P.sound)musicOff();renderMap();SFX.click()};
   $q('qAll').onclick=()=>{P.all=!P.all;qsave();renderMap()};
@@ -2113,7 +2154,7 @@ LV.push(
   document.addEventListener('keydown',e=>{if(!$q('gov').classList.contains('on'))return;if(e.key==='Escape'){quit();return}if(S&&S.key)S.key(e)});
   const C=['#e0115f','#2a6bff','#ffd23f','#7fe3ff'];$q('gBg').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+Math.random()*3}%;height:${30+Math.random()*90}px;background:${C[i%4]};animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s"></i>`).join('');
   // "Play this level" buttons inside the text lessons and course modules
-  LV.forEach((l,i)=>{const d=document.querySelector(`details[data-k="${l.src}"] .body`);if(!d)return;const b=document.createElement('button');b.className='playlv';b.textContent=`Play this as level ${i+1}`;b.onclick=()=>startLevel(i,true);d.prepend(b)});
+  LV.forEach((l,i)=>{const d=document.querySelector(`details[data-k="${l.src}"] .body`);if(!d)return;const b=document.createElement('button');b.className='playlv';b.textContent=`Play this as level ${i+1}`;b.onclick=()=>startLevel(i,true);const vw=d.querySelector(':scope > .vwrap');vw?vw.after(b):d.prepend(b)});
   const h=document.querySelector('#reality .lede');if(h){const b=document.createElement('button');b.className='playlv';b.style.marginTop='10px';b.textContent='Play "Influencer or evidence?" (level 4)';b.onclick=()=>startLevel(3,true);h.after(b)}
 })();
 

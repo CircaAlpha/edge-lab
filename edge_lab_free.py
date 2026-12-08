@@ -1,12 +1,12 @@
 # %% [markdown]
-# # Edge Lab: free quant research notebook
+# # null-edge: free quant research notebook
 # A free, do-it-yourself version of the QuantPad workflow from DeltaTrend Trading's
 # "The Quant Process" series: data -> features -> events -> context -> backtest ->
 # one-time out-of-sample test -> export.
 #
 # **How to use (Google Colab):** set the SETTINGS cell, then Runtime -> Run all.
-# At the end, two files download: `prices.csv` (for Edge Lab's Research lab) and
-# `trades.csv` (for Edge Lab's Trade lab).
+# At the end, two files download: `prices.csv` (for null-edge's Research lab) and
+# `trades.csv` (for null-edge's Trade lab).
 #
 # Educational only. Not financial advice.
 
@@ -248,7 +248,7 @@ else:
     print("Vault closed. Set OPEN_VAULT = True once, when you're finished tweaking.")
 
 # %% [markdown]
-# ## Export for Edge Lab (Research lab + Trade lab)
+# ## Export for null-edge (Research lab + Trade lab)
 
 # %%
 prices = df.copy(); prices.index.name = "Date"
@@ -274,4 +274,4 @@ try:
     from google.colab import files
     files.download(os.path.join(OUT, "prices.csv")); files.download(os.path.join(OUT, "trades.csv"))
 except Exception:
-    print("Files are in the output folder. Load them into Edge Lab (index.html).")
+    print("Files are in the output folder. Load them into null-edge (index.html).")

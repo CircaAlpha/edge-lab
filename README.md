@@ -1,4 +1,4 @@
-# Edge Lab
+# null-edge
 
 A free, do-it-yourself quant research kit: learn how prop and quant traders find an edge,
 see through influencer hype, and research your own strategies with free data.
@@ -13,11 +13,11 @@ for the paid QuantPad workflow.
 ## Quick start (Windows)
 
 1. **Get the files:** click the green **Code** button on GitHub → **Download ZIP**, unzip it
-   (e.g. to `Documents\Edge Lab`). Or, with git: `git clone https://github.com/CircaAlpha/edge-lab.git`
+   (e.g. to `Documents\null-edge`). Or, with git: `git clone https://github.com/CircaAlpha/null-edge.git`
 2. **Double-click `START.bat`.** The first time, it:
    - installs Python 3.12 if you don't have it (then asks you to run `START.bat` again)
    - creates a private environment in `.venv` and installs the libraries
-   - opens the Edge Lab site in your browser
+   - opens the null-edge site in your browser
    - opens the research notebook in Jupyter
 3. Next time, just double-click `START.bat` again. It skips the setup.
 
@@ -25,8 +25,8 @@ for the paid QuantPad workflow.
 |---|---|
 | `START.bat` | Setup (first time) + opens the site and the notebook |
 | `RUN_RESEARCH.bat` | Runs the research script in one go and opens the results |
-| `OPEN_SITE.bat` | Opens the Edge Lab site only |
-| `index.html` | The Edge Lab site (works offline; double-click to open) |
+| `OPEN_SITE.bat` | Opens the null-edge site only |
+| `index.html` | The null-edge site (works offline; double-click to open) |
 | `edge_lab_free.ipynb` | Research notebook (Jupyter or Google Colab) |
 | `edge_lab_free.py` | The same research as a plain Python script |
 | `prompts/AI-research-assistant-prompts.md` | Prompts for using a free AI chat as your research assistant |
