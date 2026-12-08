@@ -111,7 +111,7 @@ give the corrected cell.
 
 ---
 
-Then bring the results back to Edge Lab:
+Then bring the results back to null-edge:
 - `prices.csv` → **Research lab** (Free lab section)
 - `trades.csv` → **Trade lab**
 - number of variants tried → **Strategy scorecard**
