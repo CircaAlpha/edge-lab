@@ -71,9 +71,68 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 @media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
 </style>
 <nav class="nav scroll" aria-label="Sections">
-  <a href="#course">Course</a><a href="#freelab">Free lab</a><a href="#tradelab">Trade lab</a><a href="#learn">Learn</a><a href="#playbook">Playbook</a><a href="#scorecard">Scorecard</a><a href="#ideas">Idea library</a><a href="#lab">Challenge sim</a><a href="#reality">Hype vs reality</a><a href="#quiz">Quiz</a>
+  <a href="#play">Play</a><a href="#course">Course</a><a href="#freelab">Free lab</a><a href="#tradelab">Trade lab</a><a href="#learn">Learn</a><a href="#playbook">Playbook</a><a href="#scorecard">Scorecard</a><a href="#ideas">Idea library</a><a href="#lab">Challenge sim</a><a href="#reality">Hype vs reality</a><a href="#quiz">Quiz</a>
   <span class="prog" id="prog">0/7 lessons · playbook 0% · quiz 0/9</span>
 </nav>
+
+<style>
+#play{background:#0b1f4b;color:#fff;position:relative;overflow:hidden}
+#play .lede{color:#c3cdee}
+#play h2{font-size:clamp(30px,4.5vw,46px)}
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:#0a1a40;border:1px solid #23397a;border-radius:18px;padding:14px 16px;margin:6px 0 10px}
+.pcard .bot{width:64px;height:64px}
+.prank b{font:800 21px/1.1 "Red Hat Display",sans-serif;display:block}
+.prank span{font-size:13px;color:#c3cdee}
+.xpbar{height:10px;background:#07122e;border-radius:5px;overflow:hidden;margin-top:8px}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0115f,#ff8fb5);transition:width .8s cubic-bezier(.2,1,.3,1)}
+.pstats{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pstats span{background:#07122e;border:1px solid #23397a;border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.pstats .fl{color:#ffd23f}
+.qtools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.qtools button{background:#13286a;color:#fff;border:1.5px solid #2a4396;border-radius:999px;font:600 14px "Red Hat Text",sans-serif;min-height:40px;padding:0 14px;cursor:pointer}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.badge{font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:#07122e;border:1px dashed #2a4396;color:#6f80b8}
+.badge.got{background:#ffd23f;color:#0b1f4b;border:1px solid #ffd23f}
+.world{margin:26px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.world h3{font-size:20px;color:#ff8fb5}
+.world span{font-size:13px;color:#c3cdee}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.node{position:relative;background:#0a1a40;border:2px solid #23397a;border-radius:20px;padding:16px 10px 12px;text-align:center;cursor:pointer;color:#fff;font:inherit;transition:transform .15s,border-color .15s}
+.node:hover{transform:translateY(-4px);border-color:#ff4f8e}
+.node:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.node .ball{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;font:800 24px "Red Hat Display",sans-serif;background:#e0115f;box-shadow:0 6px 0 #8a0a3a;animation:bob 2.6s ease-in-out infinite}
+.node:nth-child(2n) .ball{animation-delay:-1.3s}
+.node.done .ball{background:#2a6bff;box-shadow:0 6px 0 #173d91;animation:none}
+.node.next .ball{box-shadow:0 6px 0 #8a0a3a,0 0 0 6px rgba(255,79,142,.25);animation:bob 1.4s ease-in-out infinite}
+.node.boss .ball{background:#ffd23f;color:#0b1f4b;box-shadow:0 6px 0 #a88400}
+.node.lock{opacity:.45}
+.node.lock .ball{background:#33447a;box-shadow:0 6px 0 #1d2a52;animation:none}
+.node .nm{font-size:14px;font-weight:700;line-height:1.25;display:block;min-height:36px}
+.node .st{color:#ffd23f;letter-spacing:2px;font-size:15px;min-height:20px;display:block}
+.node .tag{position:absolute;top:8px;right:10px;font-size:11px;font-weight:800;color:#ffd23f}
+.qtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#e0115f;color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;z-index:80;animation:popIn .3s}
+.playlv{background:#e0115f;color:#fff;border:0;border-radius:999px;font:700 14px "Red Hat Text",sans-serif;min-height:40px;padding:0 16px;margin:0 0 12px;cursor:pointer;box-shadow:0 4px 0 #8a0a3a}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes floatUp{to{transform:translateY(-80px) scale(1.2);opacity:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes talk{50%{transform:scaleY(3)}}
+@keyframes rise{from{transform:translateY(0)}to{transform:translateY(-120vh)}}
+@keyframes starPop{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.4)}100%{transform:scale(1);opacity:1}}
+@media(max-width:600px){.pcard{grid-template-columns:auto minmax(0,1fr)}.pstats{grid-column:1/-1;justify-content:flex-start}.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="play"><div class="wrap">
+  <h2>Edge Quest: play the course</h2>
+  <p class="lede">14 levels across 3 worlds. Answer against the clock, swipe the hype, snipe events, size positions and hunt bugs. Earn XP, keep your hearts, build combos, collect badges. Sound on for the soundtrack.</p>
+  <div class="pcard" id="qCard"></div>
+  <div class="qtools"><button id="qSound">Sound: on</button><button id="qAll">Unlock all levels</button><button id="qReset">Reset progress</button></div>
+  <div class="badges" id="qBadges"></div>
+  <div id="qMap"></div>
+</div></section>
+
 
 <style>
 #course{border-bottom:1px solid var(--line)}
@@ -1464,6 +1523,378 @@ $('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');
 $('qReset').addEventListener('click',()=>{qa={};store.set('quiz',qa);renderQ()});
 function prog(){const l=Object.values(done).filter(Boolean).length,q=Object.entries(qa).filter(([i,g])=>Q[i][2]===g).length,pb=Math.round(pbBoxes.filter(x=>x.checked).length/pbBoxes.length*100);const c=Object.values(cdone).filter(Boolean).length;$('prog').textContent=`course ${c}/7 · ${l}/7 lessons · playbook ${pb}% · quiz ${q}/${Q.length}`}
 renderQ();pbUpdate();
+}
+</script>
+<style>
+.gov{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% -10%,#1f45a8,#070f26 70%);color:#fff;display:none;flex-direction:column;font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow:hidden}
+.gov.on{display:flex}
+.gbg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gbg i{position:absolute;bottom:-60px;width:8px;border-radius:2px;opacity:.18;animation:rise linear infinite}
+.gtop{position:relative;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+.gx{background:#13286a;border:1.5px solid #2a4396;color:#fff;border-radius:12px;width:44px;height:44px;font:700 20px sans-serif;cursor:pointer;flex:none}
+.gprog{flex:1;height:14px;background:#07122e;border-radius:7px;overflow:hidden;border:1px solid #23397a}
+.gprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0115f,#ffd23f);transition:width .5s cubic-bezier(.2,1,.3,1)}
+.ghearts{font-size:22px;color:#ff4f8e;letter-spacing:2px;flex:none}
+.ghearts.shake{animation:shake .45s}
+.gmeta{display:flex;gap:8px;flex:none;font-weight:800;font-size:14px}
+.gmeta span{background:#07122e;border-radius:999px;padding:6px 10px;white-space:nowrap}
+.gcombo{color:#ffd23f}.gcombo.hot{animation:pulse .4s}
+.gsnd{background:none;border:0;color:#c3cdee;font:700 13px "Red Hat Text",sans-serif;cursor:pointer;min-height:44px}
+.gstage{position:relative;flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px 16px 30px}
+.gcard{width:min(700px,100%);background:#0d1f4f;border:1px solid #2a4396;border-radius:24px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45);animation:popIn .35s cubic-bezier(.2,1.4,.4,1)}
+.glv{font-size:13px;font-weight:700;color:#ff8fb5;margin:0 0 6px}
+.gq{font:800 clamp(20px,3.4vw,28px)/1.2 "Red Hat Display",sans-serif;margin:0 0 16px;text-wrap:balance}
+.gq.sm{font-size:clamp(17px,2.6vw,21px)}
+.gopt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:9px 0;padding:13px 16px;border-radius:16px;background:#13286a;border:2px solid #2a4396;color:#fff;font:600 16px/1.35 "Red Hat Text",sans-serif;cursor:pointer;min-height:54px;box-shadow:0 5px 0 #0a1840;transition:transform .08s,box-shadow .08s}
+.gopt:hover:not(:disabled){border-color:#ff4f8e}
+.gopt:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #0a1840}
+.gopt:disabled{cursor:default}
+.gopt .key{flex:none;width:30px;height:30px;border-radius:9px;background:#07122e;display:grid;place-items:center;font-weight:800;font-size:14px}
+.gopt.ok{background:#1d4fd8;border-color:#7fa2ff;animation:pulse .45s}
+.gopt.no{background:#8a0a3a;border-color:#ff4f8e;animation:shake .45s}
+.gopt.dim{opacity:.45}
+.gbtn{background:#e0115f;color:#fff;border:0;border-radius:16px;font:800 18px "Red Hat Display",sans-serif;padding:0 30px;min-height:54px;box-shadow:0 6px 0 #8a0a3a;cursor:pointer}
+.gbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a0a3a}
+.gbtn.alt{background:#13286a;box-shadow:0 6px 0 #0a1840;border:2px solid #2a4396}
+.gbtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.gtimer{height:10px;background:#07122e;border-radius:5px;overflow:hidden;margin-bottom:16px}
+.gtimer i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#ff4f8e);transform-origin:left}
+.gfb{margin-top:16px;padding:14px 16px;border-radius:14px;background:#07122e;border-left:4px solid #ffd23f;animation:popIn .3s}
+.gfb b{color:#ffd23f}
+.gstory{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.gsay{background:#07122e;border-radius:16px;padding:14px 16px;margin:0;font-size:17px;min-height:96px;position:relative}
+.bot .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.2s infinite}
+.bot.talk .mouth{transform-box:fill-box;transform-origin:center;animation:talk .18s infinite}
+.bot .ant{animation:pulse 1.2s infinite;transform-box:fill-box;transform-origin:center}
+.swwrap{position:relative;height:200px;display:grid;place-items:center;perspective:800px;margin-bottom:12px}
+.swc{width:min(420px,100%);min-height:150px;display:grid;place-items:center;text-align:center;padding:22px;border-radius:22px;background:linear-gradient(160deg,#1b3a8a,#13286a);border:2px solid #7fa2ff;font:800 20px/1.3 "Red Hat Display",sans-serif;touch-action:pan-y;user-select:none;cursor:grab;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.swc.in{animation:popIn .3s cubic-bezier(.2,1.4,.4,1)}
+.swc.flyL{transition:transform .35s,opacity .35s;transform:translateX(-140%) rotate(-25deg)!important;opacity:0}
+.swc.flyR{transition:transform .35s,opacity .35s;transform:translateX(140%) rotate(25deg)!important;opacity:0}
+.swbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swbtns .gopt{justify-content:center;text-align:center;font-weight:800}
+.gnote{font-size:14px;color:#c3cdee;text-align:center;min-height:22px;margin-top:6px}
+.gbig{font:800 clamp(40px,8vw,64px)/1 "Red Hat Display",sans-serif;text-align:center;color:#ffd23f;margin:4px 0 10px}
+.gov input[type=range]{width:100%;height:44px;accent-color:#e0115f}
+.gscale{display:flex;justify-content:space-between;font-size:13px;color:#c3cdee}
+.gtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gtiles .gopt{margin:0;min-height:64px;font-size:15px}
+.gopt.sel{border-color:#ffd23f;background:#2a3d8a}
+.gopt.gone{visibility:hidden}
+.gord{list-style:none;padding:0;margin:0 0 14px;counter-reset:o}
+.gord li{counter-increment:o;background:#1d4fd8;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:700;animation:popIn .3s}
+.gord li::before{content:counter(o) ". ";color:#ffd23f}
+.gcode{background:#050c22;border-radius:14px;padding:8px;overflow-x:auto}
+.gline{display:flex;gap:12px;width:100%;text-align:left;background:none;border:0;color:#e8ecf7;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;padding:6px 8px;border-radius:8px;cursor:pointer;white-space:pre;min-height:40px;align-items:center}
+.gline:hover:not(:disabled){background:#13286a}
+.gline .ln{color:#6f80b8;flex:none;width:18px}
+.gline.ok{background:#1d4fd8}.gline.no{background:#8a0a3a;animation:shake .45s}
+.gsvg{width:100%;height:auto;display:block;background:#050c22;border-radius:14px}
+.gsvg .bar{cursor:pointer}
+.gres{text-align:center}
+.gstars{font-size:56px;letter-spacing:8px;color:#33447a;margin:8px 0}
+.gstars span{display:inline-block}
+.gstars span.on{color:#ffd23f;animation:starPop .5s both}
+.gstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.gstat div{background:#07122e;border-radius:12px;padding:10px}
+.gstat b{display:block;font:800 24px "Red Hat Display",sans-serif;color:#ffd23f}
+.gstat span{font-size:13px;color:#c3cdee}
+.gxp{position:fixed;font:800 26px "Red Hat Display",sans-serif;color:#ffd23f;pointer-events:none;animation:floatUp 1s forwards;z-index:75;text-shadow:0 2px 0 #8a0a3a}
+.gconf{position:fixed;inset:0;pointer-events:none;z-index:74;overflow:hidden}
+.gconf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+.gauge{position:relative;max-width:320px;margin:0 auto}
+@media(max-width:600px){.gstory{grid-template-columns:64px minmax(0,1fr)}.gtiles{grid-template-columns:1fr}.gmeta .gxpm{display:none}.gstat b{font-size:20px}}
+</style>
+<div class="gov" id="gov" role="dialog" aria-modal="true" aria-label="Edge Quest level">
+  <div class="gbg" id="gBg"></div>
+  <div class="gtop">
+    <button class="gx" id="gX" aria-label="Quit level">✕</button>
+    <div class="gprog"><i id="gProg"></i></div>
+    <span class="ghearts" id="gHearts" aria-label="Hearts">♥♥♥</span>
+    <div class="gmeta"><span class="gcombo" id="gCombo">x1</span><span class="gxpm" id="gXP">0 XP</span></div>
+    <button class="gsnd" id="gSnd">Sound on</button>
+  </div>
+  <div class="gstage" id="gStage"></div>
+</div>
+
+<script>
+{
+/* ================= EDGE QUEST ENGINE ================= */
+const $q=id=>document.getElementById(id);
+const qesc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qshuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const qpick=a=>a[Math.random()*a.length|0];
+const dstr=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const QKEY='edgelab_game';
+let P={};try{P=JSON.parse(localStorage.getItem(QKEY))||{}}catch(e){}
+P=Object.assign({xp:0,done:{},stars:{},badges:[],streak:0,last:'',sound:true,all:false},P);
+const qsave=()=>{try{localStorage.setItem(QKEY,JSON.stringify(P))}catch(e){}};
+const RANKS=[[0,'Retail Rookie'],[1500,'Chart Gazer'],[4000,'Backtester'],[7500,'Quant Apprentice'],[12000,'Edge Hunter'],[17000,'Prop Desk Pro']];
+const BADGES=[['first','First blood','Finish any level'],['flawless','Flawless','3 stars on a level'],['combo5','On fire','5-answer combo'],['sniper','Sniper','Perfect event snipe'],['w0','Myth buster','Finish world 1'],['w1','Edge finder','Finish world 2'],['w2','Survivor','Finish world 3'],['boss','Desk ready','Beat the final boss'],['streak3','Habit','3-day streak']];
+const PRAISE=['Nailed it!','Sharp!','Quant brain!','Clean read!','Correct!','Textbook!'];
+const OOPS=['Not quite.','Ouch, wrong side.','Close, but no.','The market says no.'];
+const BOT='<svg class="bot" viewBox="0 0 120 120" aria-hidden="true"><line x1="60" y1="30" x2="60" y2="14" stroke="#ffd23f" stroke-width="4"/><circle class="ant" cx="60" cy="12" r="6" fill="#ffd23f"/><rect x="8" y="50" width="12" height="22" rx="5" fill="#173d91"/><rect x="100" y="50" width="12" height="22" rx="5" fill="#173d91"/><rect x="18" y="30" width="84" height="66" rx="20" fill="#2a6bff"/><rect x="28" y="42" width="64" height="38" rx="12" fill="#07122e"/><circle class="eye" cx="47" cy="58" r="6" fill="#7fe3ff"/><circle class="eye" cx="73" cy="58" r="6" fill="#7fe3ff"/><rect class="mouth" x="50" y="70" width="20" height="3" rx="1.5" fill="#ff4f8e"/></svg>';
+
+/* ---------- audio: original chiptune, generated live ---------- */
+const AU={c:null,m:null,iv:null,step:0,bpm:112,next:0,hot:0,nb:null};
+function actx(){if(!P.sound)return null;try{if(!AU.c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AU.c=new C();AU.m=AU.c.createGain();AU.m.gain.value=.32;AU.m.connect(AU.c.destination)}if(AU.c.state==='suspended')AU.c.resume();return AU.c}catch(e){return null}}
+const mf=n=>440*Math.pow(2,(n-69)/12);
+function tone(f,t,d,type,v){const c=actx();if(!c)return;try{const o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function hat(t,v){const c=actx();if(!c)return;try{if(!AU.nb){AU.nb=c.createBuffer(1,Math.floor(c.sampleRate*.05),c.sampleRate);const d=AU.nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.nb;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);s.connect(f);f.connect(g);g.connect(AU.m);s.start(t)}catch(e){}}
+const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+const MEL=[76,null,74,72,null,72,74,null,76,79,null,76,74,null,72,null];
+function sched(){const c=actx();if(!c)return;while(AU.next<c.currentTime+.12){const s=AU.step,b=60/AU.bpm/4,ch=PROG[Math.floor(s/16)%4],t=AU.next;
+  tone(mf(ch[s%3]+12),t,b*.9,'square',.018);
+  if(s%4===0)tone(mf(ch[0]-12),t,b*3.4,'triangle',.08);
+  if(s%2===0)hat(t,s%4===2?.03:.016);
+  if(s%32>=16&&MEL[s%16])tone(mf(MEL[s%16]-(Math.floor(s/16)%4===1?2:0)),t,b*1.8,'triangle',.035);
+  if(AU.hot&&s%2===1)tone(mf(ch[2]+24),t,b*.4,'square',.012);
+  AU.step++;AU.next+=b}}
+function musicOn(){const c=actx();if(!c||AU.iv)return;AU.next=c.currentTime+.06;AU.iv=setInterval(sched,25)}
+function musicOff(){clearInterval(AU.iv);AU.iv=null}
+function tempo(b,hot){AU.bpm=b;AU.hot=hot?1:0}
+const now=()=>AU.c?AU.c.currentTime:0;
+const SFX={
+  ok(){actx()&&[72,76,79,84].forEach((n,i)=>tone(mf(n),now()+i*.06,.16,'square',.05))},
+  no(){const c=actx();if(!c)return;try{const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.35);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+.42)}catch(e){}},
+  click(){actx()&&tone(1200,now(),.04,'square',.025)},
+  tick(){actx()&&tone(1760,now(),.03,'triangle',.04)},
+  step(i){actx()&&tone(mf(64+i*2),now(),.09,'square',.035)},
+  combo(n){actx()&&Array.from({length:Math.min(n,6)},(_,i)=>tone(mf(84+i*2),now()+.25+i*.04,.08,'square',.03))},
+  win(){actx()&&([[72,0],[76,.12],[79,.24],[84,.36],[79,.54],[84,.66],[88,.8]].forEach(([n,d])=>tone(mf(n),now()+d,.28,'square',.06)),[48,55,60,64].forEach(n=>tone(mf(n),now()+.36,1,'triangle',.06)))},
+  lose(){actx()&&[67,63,60,55].forEach((n,i)=>tone(mf(n),now()+i*.18,.3,'triangle',.07))},
+  boom(){const c=actx();if(!c)return;for(let i=0;i<6;i++)hat(now()+i*.03,.12);tone(60,now(),.5,'sawtooth',.08)}
+};
+
+/* ---------- map ---------- */
+let LV=[],WORLDS=[];
+const unlocked=i=>P.all||i===0||!!P.done[i-1];
+function rankOf(x){let r=RANKS[0],nx=null;for(const k of RANKS){if(x>=k[0])r=k;else{nx=k;break}}return{r,nx}}
+function qtoast(m){const t=document.createElement('div');t.className='qtoast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function renderMap(){
+  const {r,nx}=rankOf(P.xp),pct=nx?(P.xp-r[0])/(nx[0]-r[0])*100:100,done=Object.keys(P.done).length;
+  $q('qCard').innerHTML=`${BOT}<div class="prank"><b>${qesc(r[1])}</b><span>${P.xp.toLocaleString('en-US')} XP${nx?` · ${(nx[0]-P.xp).toLocaleString('en-US')} to ${qesc(nx[1])}`:' · max rank'}</span><div class="xpbar"><i style="width:${pct}%"></i></div></div><div class="pstats"><span>${done}/${LV.length} levels</span><span class="fl">${P.streak} day streak</span><span>${Object.values(P.stars).reduce((a,b)=>a+b,0)}/${LV.length*3} ★</span></div>`;
+  $q('qBadges').innerHTML=BADGES.map(([id,n,d])=>`<span class="badge ${P.badges.includes(id)?'got':''}" title="${qesc(d)}">${qesc(n)}</span>`).join('');
+  $q('qSound').textContent='Sound: '+(P.sound?'on':'off');$q('qAll').textContent=P.all?'Lock to progress order':'Unlock all levels';
+  let firstOpen=LV.findIndex((_,i)=>unlocked(i)&&!P.done[i]);
+  $q('qMap').innerHTML=WORLDS.map((w,wi)=>`<div class="world"><h3>${qesc(w[0])}</h3><span>${qesc(w[1])}</span></div><div class="path">${LV.map((l,i)=>l.w!==wi?'':`<button class="node ${P.done[i]?'done':''} ${unlocked(i)?'':'lock'} ${i===firstOpen?'next':''} ${l.boss?'boss':''}" data-lv="${i}" aria-label="Level ${i+1}: ${qesc(l.t)}${unlocked(i)?'':' (locked)'}">${l.boss?'<span class="tag">BOSS</span>':''}<span class="ball">${unlocked(i)?i+1:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#c3cdee"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#c3cdee" stroke-width="2.5"/></svg>'}</span><span class="nm">${qesc(l.t)}</span><span class="st">${'★'.repeat(P.stars[i]||0)}${'☆'.repeat(3-(P.stars[i]||0))}</span></button>`).join('')}</div>`).join('');
+}
+
+/* ---------- game loop ---------- */
+let S=null,IV=[],TO=[];
+const clearT=()=>{IV.forEach(clearInterval);TO.forEach(clearTimeout);IV=[];TO=[]};
+const later=(f,ms)=>{TO.push(setTimeout(f,ms))};
+function startLevel(i,force){
+  if(!force&&!unlocked(i)){qtoast(`Finish level ${i} first, or tap "Unlock all levels".`);return}
+  S={i,b:0,h:3,combo:0,xp:0,ok:0,n:0,maxc:0,key:null,newB:[]};
+  $q('gov').classList.add('on');document.body.style.overflow='hidden';
+  $q('gSnd').textContent=P.sound?'Sound on':'Sound off';
+  musicOn();tempo(LV[i].boss?136:112,0);beat()}
+function quit(){clearT();musicOff();$q('gov').classList.remove('on');document.body.style.overflow='';S=null;renderMap()}
+function topbar(){if(!S)return;const L=LV[S.i];$q('gProg').style.width=(S.b/L.beats.length*100)+'%';$q('gHearts').textContent='♥'.repeat(Math.max(S.h,0))+'♡'.repeat(3-Math.max(S.h,0));const m=1+Math.min(Math.max(S.combo-1,0),4)*.25;const cb=$q('gCombo');cb.textContent='x'+m;cb.classList.remove('hot');void cb.offsetWidth;if(S.combo>1)cb.classList.add('hot');$q('gXP').textContent=S.xp+' XP'}
+function beat(){clearT();S.key=null;topbar();const L=LV[S.i],B=L.beats[S.b];if(!B)return finish();
+  const st=$q('gStage');st.innerHTML='';const c=document.createElement('div');c.className='gcard';st.appendChild(c);st.scrollTop=0;
+  const head=document.createElement('p');head.className='glv';head.textContent=`Level ${S.i+1} · ${L.t} · ${S.b+1}/${L.beats.length}`;c.appendChild(head);
+  const body=document.createElement('div');c.appendChild(body);R[B.k](B,body,c)}
+function floatXP(txt,el){const r=(el&&el.getBoundingClientRect)?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const f=document.createElement('div');f.className='gxp';f.textContent=txt;f.style.left=Math.min(r.left+r.width/2,innerWidth-120)+'px';f.style.top=(r.top-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function grade(ok,base,el){S.n++;if(ok){S.ok++;S.combo++;S.maxc=Math.max(S.maxc,S.combo);const m=1+Math.min(S.combo-1,4)*.25,g=Math.round(base*m);S.xp+=g;floatXP('+'+g+(m>1?' ×'+m:''),el);SFX.ok();if(S.combo>=3)SFX.combo(S.combo)}else{S.combo=0;SFX.no()}topbar()}
+function hurt(){S.h--;topbar();const h=$q('gHearts');h.classList.remove('shake');void h.offsetWidth;h.classList.add('shake');if(S.h<=0){later(fail,900);return true}return false}
+function cont(card,html){const d=document.createElement('div');d.className='gfb';d.innerHTML=html+'<div class="gbtns"><button class="gbtn" id="gNext">Continue</button></div>';card.appendChild(d);const b=$q('gNext');try{b.focus({preventScroll:true})}catch(e){}if(d.scrollIntoView)d.scrollIntoView({block:'nearest',behavior:'smooth'});const go=()=>{SFX.click();S.b++;beat()};b.onclick=go;S.key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+function confetti(){const w=document.createElement('div');w.className='gconf';const C=['#e0115f','#ffd23f','#2a6bff','#7fe3ff','#ff8fb5','#ffffff'];w.innerHTML=Array.from({length:90},()=>`<i style="left:${Math.random()*100}%;background:${qpick(C)};animation-duration:${1.6+Math.random()*1.6}s;animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');document.body.appendChild(w);setTimeout(()=>w.remove(),3800)}
+function award(id){if(!P.badges.includes(id)){P.badges.push(id);S.newB.push(id)}}
+function finish(){
+  clearT();musicOff();const L=LV[S.i],stars=S.h>=3?3:S.h===2?2:1,before=rankOf(P.xp).r[1];
+  S.xp+=stars*50;P.xp+=S.xp;P.done[S.i]=true;P.stars[S.i]=Math.max(P.stars[S.i]||0,stars);
+  const td=dstr(new Date()),yd=dstr(new Date(Date.now()-864e5));if(P.last!==td){P.streak=P.last===yd?P.streak+1:1;P.last=td}
+  award('first');if(stars===3)award('flawless');if(S.maxc>=5)award('combo5');if(P.streak>=3)award('streak3');
+  if(LV.every((l,i)=>l.w!==L.w||P.done[i]))award('w'+L.w);if(L.boss)award('boss');
+  qsave();SFX.win();confetti();topbar();$q('gProg').style.width='100%';
+  const after=rankOf(P.xp).r[1],acc=S.n?Math.round(S.ok/S.n*100):100,nxt=S.i+1<LV.length?S.i+1:-1;
+  const st=$q('gStage');st.innerHTML=`<div class="gcard gres">${BOT}<p class="gq">Level ${S.i+1} complete!</p><div class="gstars">${[0,1,2].map(k=>`<span class="${k<stars?'on':''}" style="animation-delay:${.2+k*.25}s">★</span>`).join('')}</div>
+   <div class="gstat"><div><b id="gCnt">0</b><span>XP earned</span></div><div><b>${acc}%</b><span>accuracy</span></div><div><b>${S.maxc}</b><span>best combo</span></div></div>
+   ${after!==before?`<p class="gfb"><b>Rank up!</b> You're now a ${qesc(after)}.</p>`:''}
+   ${S.newB.length?`<p class="gfb"><b>New badge${S.newB.length>1?'s':''}:</b> ${S.newB.map(id=>qesc(BADGES.find(b=>b[0]===id)[1])).join(', ')}</p>`:''}
+   <div class="gbtns" style="justify-content:center">${nxt>=0?'<button class="gbtn" id="gNx">Next level</button>':''}<button class="gbtn alt" id="gMap">Back to map</button><button class="gbtn alt" id="gAgain">Replay</button></div></div>`;
+  const tgt=S.xp,cnt=$q('gCnt');let v=0;const iv=setInterval(()=>{v=Math.min(tgt,v+Math.ceil(tgt/40));cnt.textContent=v;if(v>=tgt)clearInterval(iv)},25);IV.push(iv);
+  const i=S.i;if(nxt>=0)$q('gNx').onclick=()=>{clearT();startLevel(nxt)};$q('gMap').onclick=quit;$q('gAgain').onclick=()=>{clearT();startLevel(i,true)};
+  S.key=e=>{if(e.key==='Enter'&&nxt>=0){clearT();startLevel(nxt)}}}
+function fail(){clearT();musicOff();SFX.lose();P.xp+=Math.round(S.xp/2);qsave();const i=S.i;
+  $q('gStage').innerHTML=`<div class="gcard gres">${BOT}<p class="gq">Out of hearts</p><p>Even pros blow up accounts while learning. You keep half your XP (${Math.round(S.xp/2)}). Try again: the questions shuffle.</p><div class="gbtns" style="justify-content:center"><button class="gbtn" id="gAgain">Try again</button><button class="gbtn alt" id="gMap">Back to map</button></div></div>`;
+  $q('gAgain').onclick=()=>startLevel(i,true);$q('gMap').onclick=quit}
+
+/* ---------- beat types ---------- */
+const R={};
+R.story=(B,c)=>{c.innerHTML=`<div class="gstory">${BOT}<p class="gsay" id="gSay"></p></div><div class="gbtns"><button class="gbtn" id="gGo">${qesc(B.btn||"Let's go")}</button></div>`;
+  const say=$q('gSay'),bot=c.querySelector('.bot');bot.classList.add('talk');let k=0;const txt=B.m;
+  const iv=setInterval(()=>{k+=2;say.textContent=txt.slice(0,k);if(k%6===0)SFX.click();if(k>=txt.length){clearInterval(iv);bot.classList.remove('talk')}},18);IV.push(iv);
+  const go=()=>{if(k<txt.length){k=txt.length;say.textContent=txt;clearInterval(iv);bot.classList.remove('talk');return}SFX.click();S.b++;beat()};
+  $q('gGo').onclick=go;S.key=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}};
+R.quiz=(B,c,card)=>{const T=LV[S.i].boss?12:20,opts=qshuf(B.o.map((t,i)=>({t,ok:i===B.a})));
+  c.innerHTML=`<div class="gtimer"><i id="gT"></i></div><p class="gq">${qesc(B.q)}</p>${opts.map((o,i)=>`<button class="gopt" data-i="${i}"><span class="key">${'ABCD'[i]}</span><span>${qesc(o.t)}</span></button>`).join('')}`;
+  let left=T,done=false;const bar=$q('gT');bar.style.transform='scaleX(1)';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`transform ${T}s linear`;bar.style.transform='scaleX(0)'}));
+  const iv=setInterval(()=>{left--;if(left<=5&&left>0){SFX.tick();tempo(AU.bpm,1)}if(left<=0){clearInterval(iv);ans(-1)}},1000);IV.push(iv);
+  const ans=k=>{if(done)return;done=true;clearInterval(iv);tempo(LV[S.i].boss?136:112,0);const w=bar.getBoundingClientRect?getComputedStyle(bar).transform:'';bar.style.transition='none';bar.style.transform=w;
+    const btns=[...c.querySelectorAll('.gopt')];btns.forEach((b,i)=>{b.disabled=true;if(opts[i].ok)b.classList.add('ok');else if(i!==k)b.classList.add('dim')});
+    const ok=k>=0&&opts[k].ok;if(k>=0&&!ok)btns[k].classList.add('no');
+    grade(ok,100+Math.max(0,left)*5,btns[k>=0?k:0]);if(!ok&&hurt())return;
+    cont(card,`<b>${ok?qpick(PRAISE):k<0?"Time's up!":qpick(OOPS)}</b> ${qesc(B.why||'')}`)};
+  c.querySelectorAll('.gopt').forEach(b=>b.onclick=()=>ans(+b.dataset.i));
+  S.key=e=>{const k='abcd'.indexOf(e.key.toLowerCase());if(k>=0&&k<opts.length)ans(k)}};
+R.tf=(B,c,card)=>{const items=qshuf(B.items);let k=0,mist=0,busy=false;
+  c.innerHTML=`<p class="gq sm">${qesc(B.q||'Swipe or tap a side for each card. Use ← → on a keyboard.')}</p><div class="swwrap"><div class="swc" id="gSw"></div></div><div class="swbtns"><button class="gopt" id="gL">← ${qesc(B.l[0])}</button><button class="gopt" id="gR">${qesc(B.l[1])} →</button></div><p class="gnote" id="gN"></p>`;
+  const sw=$q('gSw'),note=$q('gN');let tm=null;
+  const show=()=>{if(k>=items.length)return end();busy=false;sw.className='swc in';sw.style.transform='';sw.textContent=items[k][0];note.textContent=`${k+1} / ${items.length} · 8 seconds`;clearTimeout(tm);tm=setTimeout(()=>side(-1),8000);TO.push(tm)};
+  const side=s=>{if(busy||k>=items.length)return;busy=true;clearTimeout(tm);const ok=s===items[k][1];sw.classList.add(s===1?'flyR':'flyL');grade(ok,60,sw);if(!ok){mist++;note.textContent=`${s<0?"Too slow!":"Nope"} → ${B.l[items[k][1]]}`}later(()=>{k++;show()},ok?380:900)};
+  $q('gL').onclick=()=>side(0);$q('gR').onclick=()=>side(1);S.key=e=>{if(e.key==='ArrowLeft')side(0);if(e.key==='ArrowRight')side(1)};
+  let x0=null;sw.onpointerdown=e=>{x0=e.clientX;try{sw.setPointerCapture(e.pointerId)}catch(_){}};sw.onpointermove=e=>{if(x0===null||busy)return;const dx=e.clientX-x0;sw.style.transform=`translateX(${dx}px) rotate(${dx/14}deg)`};sw.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>80)side(dx<0?0:1);else sw.style.transform=''};
+  const end=()=>{const ok=mist<=1;if(mist>=3&&hurt())return;cont(card,`<b>${ok?'Clean sweep!':mist+' mistakes.'}</b> ${qesc(B.why||'')}`)};show()};
+R.slider=(B,c,card)=>{const v0=B.start??Math.round((B.min+B.max)/2/B.step)*B.step;
+  c.innerHTML=`<p class="gq">${qesc(B.q)}</p><div class="gbig" id="gV">${v0}${qesc(B.u||'')}</div><input type="range" id="gS" min="${B.min}" max="${B.max}" step="${B.step}" value="${v0}" aria-label="Your estimate"><div class="gscale"><span>${B.min}${qesc(B.u||'')}</span><span>${B.max}${qesc(B.u||'')}</span></div><div class="gbtns"><button class="gbtn" id="gLock">Lock it in</button></div>`;
+  const s=$q('gS'),out=$q('gV');let lt=0;s.oninput=()=>{out.textContent=s.value+(B.u||'');const t=Date.now();if(t-lt>60){SFX.tick();lt=t}};
+  $q('gLock').onclick=()=>{const v=+s.value,d=Math.abs(v-B.a),ok=d<=B.tol,close=!ok&&d<=B.tol*2.5;s.disabled=true;$q('gLock').disabled=true;out.innerHTML=`${v}${qesc(B.u||'')} <span style="font-size:.5em;color:#fff">answer: ${B.a}${qesc(B.u||'')}</span>`;
+    grade(ok,160,out);if(close){S.xp+=40;floatXP('+40 close',out);topbar()}if(!ok&&!close&&hurt())return;
+    cont(card,`<b>${ok?qpick(PRAISE):close?'Close! Partial XP.':qpick(OOPS)}</b> ${qesc(B.why||'')}`)}};
+R.match=(B,c,card)=>{const L=qshuf(B.pairs.map((p,i)=>({t:p[0],i}))),Rt=qshuf(B.pairs.map((p,i)=>({t:p[1],i})));let sel=null,mist=0,got=0;
+  c.innerHTML=`<p class="gq sm">${qesc(B.q||'Match each term to what it means. Tap one on the left, then its partner.')}</p><div class="gtiles">${L.map((x,j)=>`<button class="gopt" data-s="L" data-i="${x.i}" style="grid-column:1;grid-row:${j+1}">${qesc(x.t)}</button>`).join('')}${Rt.map((x,j)=>`<button class="gopt" data-s="R" data-i="${x.i}" style="grid-column:2;grid-row:${j+1}">${qesc(x.t)}</button>`).join('')}</div>`;
+  c.querySelectorAll('.gopt').forEach(b=>b.onclick=()=>{if(b.disabled)return;SFX.click();
+    if(b.dataset.s==='L'){c.querySelectorAll('[data-s=L]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b;return}
+    if(!sel){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');return}
+    if(sel.dataset.i===b.dataset.i){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.disabled=true});SFX.step(got);got++;sel=null;
+      if(got===B.pairs.length){const ok=mist<=1;grade(ok,150,b);if(mist>=3&&hurt())return;cont(card,`<b>${ok?'Perfect pairs!':mist+' wrong pairings.'}</b> ${qesc(B.why||'')}`)}}
+    else{mist++;SFX.no();[sel,b].forEach(x=>{x.classList.remove('no');void x.offsetWidth;x.classList.add('no')});later(()=>{c.querySelectorAll('.no').forEach(x=>x.classList.remove('no'))},500)}})};
+R.order=(B,c,card)=>{const items=qshuf(B.items.map((t,i)=>({t,i})));let k=0,mist=0;
+  c.innerHTML=`<p class="gq sm">${qesc(B.q)}</p><ol class="gord" id="gOrd"></ol><div class="gtiles">${items.map((x,j)=>`<button class="gopt" data-j="${j}">${qesc(x.t)}</button>`).join('')}</div>`;
+  c.querySelectorAll('.gopt').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.j];if(it.i===k){const li=document.createElement('li');li.textContent=it.t;$q('gOrd').appendChild(li);b.classList.add('gone');b.disabled=true;SFX.step(k);k++;
+      if(k===items.length){const ok=mist<=1;grade(ok,170,$q('gOrd'));if(mist>=4&&hurt())return;cont(card,`<b>${ok?'In order!':mist+' wrong taps.'}</b> ${qesc(B.why||'')}`)}}
+    else{mist++;SFX.no();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}})};
+R.code=(B,c,card)=>{c.innerHTML=`<p class="gq sm">${qesc(B.q)}</p><div class="gcode">${B.lines.map((l,i)=>`<button class="gline" data-i="${i}"><span class="ln">${i+1}</span>${qesc(l)}</button>`).join('')}</div>`;
+  c.querySelectorAll('.gline').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===B.bad;c.querySelectorAll('.gline').forEach(x=>x.disabled=true);c.querySelectorAll('.gline')[B.bad].classList.add('ok');if(!ok)b.classList.add('no');grade(ok,170,b);if(!ok&&hurt())return;cont(card,`<b>${ok?'Bug squashed!':'That line is fine.'}</b> ${qesc(B.why)}`)})};
+R.expect=(B,c,card)=>{c.innerHTML=`<p class="gq sm">Build an edge: reach at least <b>+0.25R</b> per trade with a win rate of <b>45% or less</b>. Costs are 0.1R per trade.</p>
+  <div class="gauge"><svg viewBox="0 0 200 116" class="gsvg" style="background:none"><path d="M20 100 A80 80 0 0 1 100 20" fill="none" stroke="#8a0a3a" stroke-width="16"/><path d="M100 20 A80 80 0 0 1 180 100" fill="none" stroke="#1d4fd8" stroke-width="16"/><line id="gNd" x1="100" y1="100" x2="100" y2="30" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" style="transform-origin:100px 100px;transition:transform .25s cubic-bezier(.2,1.6,.4,1)"/><circle cx="100" cy="100" r="8" fill="#ffd23f"/><text x="22" y="114" fill="#ff8fb5" font-size="10">−1R</text><text x="166" y="114" fill="#7fa2ff" font-size="10">+1R</text></svg><div class="gbig" id="gE">0</div></div>
+  <label>Win rate: <b id="gPv"></b></label><input type="range" id="gP" min="20" max="70" step="1" value="55"><label>Reward : risk: <b id="gRv"></b></label><input type="range" id="gR" min="0.5" max="4" step="0.1" value="1"><div class="gbtns"><button class="gbtn" id="gLock">Lock in my edge</button></div>`;
+  const upd=()=>{const p=$q('gP').value/100,rr=+$q('gR').value,E=p*rr-(1-p)-.1;$q('gPv').textContent=Math.round(p*100)+'%';$q('gRv').textContent='1 : '+rr.toFixed(1);$q('gE').textContent=(E>=0?'+':'−')+Math.abs(E).toFixed(2)+'R';$q('gE').style.color=E>=.25&&p<=.45?'#7fa2ff':E>=0?'#ffd23f':'#ff4f8e';$q('gNd').style.transform=`rotate(${Math.max(-90,Math.min(90,E*90))}deg)`;return{p,rr,E}};
+  $q('gP').oninput=()=>{upd();SFX.tick()};$q('gR').oninput=()=>{upd();SFX.tick()};upd();
+  $q('gLock').onclick=()=>{const {p,rr,E}=upd(),ok=E>=.25&&p<=.45;if(ok){$q('gP').disabled=$q('gR').disabled=$q('gLock').disabled=true}grade(ok,220,$q('gE'));if(!ok&&hurt())return;
+    cont(card,ok?`<b>Edge built!</b> ${Math.round(p*100)}% × ${rr.toFixed(1)} − ${Math.round((1-p)*100)}% − 0.1 = +${E.toFixed(2)}R. A low win rate is fine when winners are big enough.`:`<b>Not there yet.</b> ${p>.45?'Win rate must be 45% or less. ':''}Expectancy is ${E.toFixed(2)}R. Raise reward:risk: at 40%, you need about 1 : 2.4.`)}};
+R.sniper=(B,c,card)=>{const N=44,ev=new Set();while(ev.size<5)ev.add(6+(Math.random()*(N-8)|0));const r=Array.from({length:N},(_,i)=>ev.has(i)?-(2.5+Math.random()*1.3):Math.max(-1.85,Math.min(2.4,(Math.random()*2-1)*1.3)));
+  const W=440,H=220,z=95,sc=28,bw=W/N;let shown=0,hit=0,bad=0,over=false;
+  c.innerHTML=`<p class="gq sm">Snipe the events: tap every bar that breaks below the −2σ line. Don't tap the noise.</p><svg class="gsvg" viewBox="0 0 ${W} ${H}" id="gSv"><line x1="0" y1="${z}" x2="${W}" y2="${z}" stroke="#2a4396"/><line x1="0" y1="${z+2*sc}" x2="${W}" y2="${z+2*sc}" stroke="#ff4f8e" stroke-dasharray="6 5"/><text x="6" y="${z+2*sc-6}" fill="#ff8fb5" font-size="12" font-weight="700">−2σ</text><g id="gBars"></g></svg><p class="gnote" id="gN">Hits 0 · false shots 0</p>`;
+  const g=$q('gBars'),note=$q('gN');
+  const add=i=>{const v=r[i],y=v>=0?z-v*sc:z,h=Math.abs(v)*sc,el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('class','bar');el.innerHTML=`<rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/><rect class="vis" x="${i*bw+1.5}" y="${y}" width="${bw-3}" height="${Math.max(h,1)}" rx="2" fill="${v>=0?'#7fa2ff':'#c3cdee'}"/>`;el.onclick=()=>{if(over||el.dataset.t)return;el.dataset.t=1;const vis=el.querySelector('.vis');if(ev.has(i)){hit++;vis.setAttribute('fill','#ffd23f');SFX.step(hit)}else{bad++;vis.setAttribute('fill','#ff4f8e');SFX.no()}note.textContent=`Hits ${hit} · false shots ${bad}`};g.appendChild(el)};
+  const iv=setInterval(()=>{if(shown<N){add(shown++);SFX.tick&&shown%4===0&&tone(mf(60+shown%12),now(),.04,'triangle',.02)}else{clearInterval(iv);later(end,2500)}},280);IV.push(iv);
+  const end=()=>{over=true;[...g.children].forEach((el,i)=>{if(ev.has(i)&&!el.dataset.t)el.querySelector('.vis').setAttribute('stroke','#ffd23f')});const ok=hit>=4&&bad<=1;if(hit===5&&bad===0)award('sniper');grade(ok,180+hit*20,$q('gSv'));if(hit<3&&hurt())return;
+    cont(card,`<b>${hit}/5 events, ${bad} false shots.</b> ${qesc(B.why||'')}`)}};
+R.sizer=(B,c,card)=>{const seq=[-1,-1,-1,-1,-1,-1,-1,-1,2,2,-1,2,2,2,-1,2,2,2,2,2],W=440,H=220,lim=-10,tgt=8;
+  c.innerHTML=`<p class="gq sm">Your strategy has a real edge, but it starts with 8 losses in a row. Pass the challenge: reach <b>+8%</b> without touching <b>−10%</b>. Pick your risk per trade.</p><svg class="gsvg" viewBox="0 0 ${W} ${H}" id="gSv"></svg><div class="gtiles" style="grid-template-columns:repeat(4,1fr);margin-top:12px">${[.5,1,2,5].map(x=>`<button class="gopt" data-r="${x}" style="justify-content:center">${x}%</button>`).join('')}</div>`;
+  const sv=$q('gSv'),Y=v=>H/2-v*H/44,X=i=>20+i*(W-40)/seq.length;
+  sv.innerHTML=`<line x1="0" y1="${Y(tgt)}" x2="${W}" y2="${Y(tgt)}" stroke="#7fa2ff" stroke-dasharray="6 5"/><text x="6" y="${Y(tgt)-6}" fill="#7fa2ff" font-size="12" font-weight="700">Target +8%</text><line x1="0" y1="${Y(lim)}" x2="${W}" y2="${Y(lim)}" stroke="#ff4f8e" stroke-dasharray="6 5"/><text x="6" y="${Y(lim)+16}" fill="#ff8fb5" font-size="12" font-weight="700">Blown −10%</text><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="#2a4396"/><polyline id="gPl" fill="none" stroke="#ffd23f" stroke-width="3" points="${X(0)},${Y(0)}"/>`;
+  c.querySelectorAll('.gopt').forEach(b=>b.onclick=()=>{const rk=+b.dataset.r;c.querySelectorAll('.gopt').forEach(x=>x.disabled=true);b.classList.add('sel');let e=0,i=0,pts=[`${X(0)},${Y(0)}`],res='slow';
+    const iv=setInterval(()=>{e+=seq[i]*rk;i++;pts.push(`${X(i)},${Y(Math.max(e,-21))}`);$q('gPl').setAttribute('points',pts.join(' '));SFX.step(seq[i-1]>0?4:0);
+      if(e<=lim){res='blown';clearInterval(iv);SFX.boom();sv.classList.add('no');sv.style.animation='shake .45s';done()}else if(i>=seq.length){res=e>=tgt?'pass':'slow';clearInterval(iv);done()}},140);IV.push(iv);
+    const done=()=>{const ok=res==='pass';grade(ok,220,sv);if(!ok&&hurt())return;
+      cont(card,ok?`<b>Passed!</b> 1% risk took the 8-loss streak to −8%, then the edge carried you to +${e.toFixed(0)}%. Survive first, then let the edge work.`:res==='blown'?`<b>Account blown.</b> At ${rk}% risk, the losing streak hit −10% before the edge could show up. Losing streaks are normal; size for them.`:`<b>Survived, but too slow.</b> At ${rk}% you ended at +${e.toFixed(0)}%, short of +8%. Too small wastes a real edge.`)}})};
+
+/* ================= EDGE QUEST LEVELS ================= */
+WORLDS=[['World 1 · Myths vs reality','Who really makes money, and why public strategies die'],['World 2 · Finding an edge','Expectancy, features, events and context'],['World 3 · Test and survive','Backtest traps, sizing, prop challenges, shipping']];
+LV=[
+{w:0,t:'Two kinds of prop',src:'l1',beats:[
+ {k:'story',m:"Hey, I'm Quinn, your desk mentor. First trap: two very different businesses both call themselves 'prop trading'. Real prop firms trade their own money and hire you. Challenge firms sell you a test. Let's learn to tell them apart."},
+ {k:'tf',l:['Institutional prop','Challenge firm'],items:[["You pay a fee to take an evaluation",1],["You're hired after maths and coding interviews",0],["You earn a salary plus bonus",0],["Your 'funded' account is often simulated",1],["Edges come from speed, market-making and research teams",0],["Much of the revenue comes from people who fail",1]],why:'If you pay them, you are the customer, not the trader.'},
+ {k:'slider',q:'In the largest dataset (~300,000 challenge accounts), what % passed?',min:0,max:100,step:1,start:50,a:14,tol:4,u:'%',why:'About 14% passed and got a funded account.'},
+ {k:'quiz',q:'And what share of ALL traders ever received a payout?',o:['About 7%','About 25%','About 45%','About 60%'],a:0,why:'Roughly half of those who passed were ever paid: about 7% of everyone.'},
+ {k:'quiz',q:'For those who did get paid, the average payout was about…',o:['4% of the account size','25% of the account size','The full account','10× the fee'],a:0,why:'Payouts were small on average, about 4% of the plan size.'}]},
+{w:0,t:'Build your own edge',src:'c0',beats:[
+ {k:'story',m:"Late 1980s: a pairs-trading desk at Morgan Stanley printed money while almost nobody else could run it. Within a few years it faded. People left, the idea spread, capital crowded in. Every edge-holder's trade nudges prices back to fair value."},
+ {k:'quiz',q:'Why did that pairs-trading edge disappear?',o:['The idea spread and capital crowded in','Regulators banned it','Computers got slower','Markets closed for a year'],a:0,why:'More money chasing the same mispricing shrinks it until it stops paying.'},
+ {k:'match',pairs:[['Crowding','More money on one trade shrinks the profit'],['Latency','Faster firms take obvious trades first'],['Publication','Once printed, returns drop'],['Costs','Slippage and fees eat thin edges']],why:'These four forces kill most public strategies.'},
+ {k:'tf',l:['Treat as a sales tool','Could be a real edge'],items:[["A strategy sold in a $997 course",0],["A setup posted free to 2 million viewers",0],["A pattern you found in niche data and told nobody",1],["A signal group with 50,000 members",0],["A small effect too tiny for big funds to bother with",1]],why:"If it's public or for sale, assume it's marketing until proven otherwise."},
+ {k:'quiz',q:"Retail traders usually start at 'step two' (copying someone). What's step one?",o:['Engineering your own features and finding relationships others miss','Buying a better indicator','Joining a paid Discord','Copying a funded trader'],a:0,why:'Step one is research: your own features, your own relationships, kept quiet.'}]},
+{w:0,t:'Alpha decay',src:'l3',beats:[
+ {k:'story',m:"McLean and Pontiff re-tested 97 published stock-return predictors. Each one looked great in its paper. Then reality hit, twice: once right after the study's sample ended, and again after publication."},
+ {k:'slider',q:'How much lower were returns AFTER publication, versus the paper?',min:0,max:100,step:1,start:20,a:58,tol:8,u:'%',why:'About 58% lower: more than half the edge vanished once the world knew.'},
+ {k:'quiz',q:'Returns already fell ~26% right after the sample, before publication. That first drop is mostly…',o:['Data mining: part of the result was luck','Taxes','Index funds buying','Exchange fees rising'],a:0,why:'The out-of-sample drop is an upper bound on how much was statistical luck.'},
+ {k:'tf',l:['Decays fast','Holds up better'],items:[["A free setup taught to millions on liquid futures",0],["A small-capacity niche big funds ignore",1],["A famous published anomaly in large caps",0],["A risk premium you get paid to carry",1]],why:'Crowded, public, liquid = fast decay. Small, niche, or paid-for-risk = slower.'},
+ {k:'quiz',q:'Why do real quant firms keep strategies secret?',o:['Publishing invites crowding and decay','The law requires it','They are too complex to explain','Secrets look cooler'],a:0,why:'An edge shared is an edge halved, or worse.'}]},
+{w:0,t:'Influencer or evidence?',src:'hype',beats:[
+ {k:'story',m:"Time to scroll the feed. Every card is a claim you'd see from a trading influencer. Your job: red flag or reasonable? Swipe fast, the clock is ticking."},
+ {k:'tf',l:['Red flag','Reasonable'],items:[["90% win rate! (no word on losses)",0],["Verified multi-year track record, drawdowns included",1],["Quit your 9–5 in six months",0],["Explains who loses money on the other side",1],["Profit screenshot from one great day",0],["Says most ideas fail and shows the dead ones",1],["Works on any market, any timeframe",0]],why:'Real traders talk about risk, failure and counterparties. Marketers talk about lifestyle.'},
+ {k:'quiz',q:'Brazil study: of people who day-traded futures for 300+ days, how many lost money?',o:['97%','50%','70%','30%'],a:0,why:'97% lost money; only 0.4% earned more than a bank teller.'},
+ {k:'quiz',q:'Best question to ask any trading influencer?',o:['Does your income come from trading, or from selling to me?','What is your favourite indicator?','How many followers do you have?','What car do you drive?'],a:0,why:'If education and affiliate links pay more than trading, the product is you.'},
+ {k:'quiz',q:"'Trading is 90% psychology.' What's missing?",o:['You need an edge first; discipline on zero edge just loses slowly','Nothing, it is 100% true','Psychology is irrelevant','You need more screens'],a:0,why:'Edge first, psychology second.'}]},
+{w:1,t:'What an edge is',src:'l2',beats:[
+ {k:'story',m:"An edge is positive expected value per trade, after costs, that holds up on data you didn't use to find it. Expectancy = win% × average win − loss% × average loss − costs. Win rate alone means nothing."},
+ {k:'quiz',q:'80% of trades win +1, 20% lose −5. Profitable?',o:['No: −0.2 per trade','Yes, 80% is elite','Exactly breakeven','Depends on the indicator'],a:0,why:'0.8 × 1 − 0.2 × 5 = −0.2. High win rate, losing system.'},
+ {k:'expect'},
+ {k:'match',pairs:[['Risk premium','Paid to hold risk others avoid'],['Structural flow','Index funds must buy at the rebalance'],['Behavioural','Investors under-react to news'],['Liquidity','Paid the spread for being there']],why:'Every real edge has a reason someone keeps paying you.'},
+ {k:'quiz',q:'The first question to ask about any edge?',o:['Who is on the other side, and why do they keep paying me?','What is the win rate?','Which timeframe is best?','What does social media think?'],a:0,why:"If you can't name the counterparty, you probably don't have an edge."}]},
+{w:1,t:'How trading is really done',src:'c1',beats:[
+ {k:'story',m:"Most trading 'education' is a publishing business that sells certainty: strategies, signals, picks. Institutions do the opposite. They run a research pipeline and let the data decide."},
+ {k:'order',q:'Put the institutional research pipeline in order:',items:['Get clean data','Preprocess sessions, rolls, gaps','Engineer features','Define events','Measure context and outcomes','Test and validate','Deploy with risk limits'],why:'Data first, strategy last. Retail does it backwards.'},
+ {k:'quiz',q:"Why does retail start 'backwards'?",o:['They begin with a ready-made strategy','They begin with clean data','They begin with a hypothesis','They begin with risk limits'],a:0,why:'Starting from a strategy skips all the research that would test it.'},
+ {k:'tf',l:['Research workflow','Selling certainty'],items:[["BUY NOW signal alert!",1],["Out-of-sample test before going live",0],["Guaranteed 10% a month",1],["Logging every failed idea",0],["Copy my trades for $99",1]],why:'Research is mostly saying no to ideas.'}]},
+{w:1,t:'Feature engineering',src:'c2',beats:[
+ {k:'story',m:"Discretionary traders say 'you can't code what I see'. But seeing a pattern IS feature engineering, done in your head. Turn what you see into numbers, and a computer can test it on years of data in seconds."},
+ {k:'match',pairs:[['Strong trend','20-bar slope ÷ ATR'],['Coiling market','10-bar range ÷ 100-bar avg range'],['Overextended','Z-score vs 20-bar mean'],['Rejection wick','Upper wick ÷ bar range']],why:'Each chart idea becomes a measurable, comparable number.'},
+ {k:'quiz',q:'Why divide a 20-point move by ATR?',o:['So it means the same in calm and wild markets','To make numbers bigger','Brokers require it','To hide losses'],a:0,why:'Normalising makes features comparable across regimes.'},
+ {k:'order',q:'The transformation ladder, from raw to final:',items:['Raw value','Change (return)','Normalise (ATR or z-score)','Rank (percentile)','Bucket (low / mid / high)'],why:'Raw → change → normalise → rank → bucket.'},
+ {k:'code',q:'Bug hunt: which line leaks the future into a feature?',lines:['df["ret"] = df.Close.pct_change()','df["z"] = (df.Close - df.Close.rolling(20).mean()) / df.Close.rolling(20).std()','df["day_high"] = df.groupby(df.index.date).High.transform("max")','df["near_high"] = df.Close / df["day_high"]'],bad:2,why:"transform('max') uses the WHOLE day's high, including bars that haven't happened yet. Use a running max (cummax) instead."}]},
+{w:1,t:'Event sniper',src:'c3',beats:[
+ {k:'story',m:"Most candles are noise. If you average every bar, a real effect that only happens after rare moments gets diluted to nothing. Quants sample only at events: moments defined by rules, using past data only."},
+ {k:'sniper',why:'You just did event sampling: only the shocks matter, everything else is noise.'},
+ {k:'quiz',q:'An effect that only follows 2% of bars, averaged over every bar, becomes…',o:['Diluted to almost nothing','Twice as strong','Exactly the same','Negative'],a:0,why:'98% noise drowns the 2% signal.'},
+ {k:'quiz',q:'Why skip events that overlap in time?',o:['Overlapping returns share the same future and fake extra evidence','It runs faster','Exchanges require it','Overlaps always lose'],a:0,why:'10,000 overlapping samples can be worth far fewer independent ones.'}]},
+{w:1,t:'Same setup, different result',src:'c4',beats:[
+ {k:'story',m:"An event alone can average zero. Split it by context, like volatility regime, and suddenly one side wins and the other loses. That's why the same setup works one week and fails the next."},
+ {k:'quiz',q:'A drop-then-bounce setup averages 0%. Split by volatility: +0.18% when calm, −0.17% when wild. What happened?',o:['Context hid two opposite effects','The data is broken','It never works','It always works'],a:0,why:'Filtering by context is often where the edge appears.'},
+ {k:'tf',l:['Context feature','Outcome measurement'],items:[["ATR percentile at the event",0],["Return 12 bars later",1],["Minutes since the open",0],["Worst drawdown during the trade (MAE)",1],["Distance to prior-day high",0],["Did price hit +2R before −1R?",1]],why:'Context is measured AT the event. Outcomes are measured AFTER it.'},
+ {k:'slider',q:'Minimum events per bucket before you trust its average?',min:0,max:100,step:5,start:5,a:30,tol:10,u:'',why:'Around 30 is a common minimum; fewer is mostly noise.'},
+ {k:'quiz',q:'You try 40 different context splits and keep the best. Risk?',o:['Overfitting: the best split is likely luck','None, more splits is better','It guarantees an edge','It reduces costs'],a:0,why:'Every split you try counts as a variant for the luck adjustment.'}]},
+{w:2,t:'The research pipeline',src:'l4',beats:[
+ {k:'order',q:'Order the 8 phases of testing a strategy:',items:['Write the hypothesis','Load clean data','Lock away out-of-sample data','Backtest with costs','Robustness tests','Open the vault once','Paper trade','Go live small'],why:'The vault gets opened exactly once.'},
+ {k:'quiz',q:'Your strategy fails on the locked out-of-sample data. You…',o:["Accept it's dead and move on",'Tweak and re-test on the vault','Test only the good months','Delete the losing trades'],a:0,why:'Re-testing turns the vault into in-sample data. Your only honest test is spent.'},
+ {k:'quiz',q:'Before touching any data, write down…',o:["Why it should work, and what result would prove you wrong",'Your profit target','Your favourite colour scheme','How rich you will get'],a:0,why:'A pre-registered hypothesis protects you from fooling yourself.'},
+ {k:'quiz',q:'Out-of-sample results are usually…',o:['Worse than in-sample; around half is common for a real edge','Better than in-sample','Identical','Always zero'],a:0,why:'Expect decay. Wrong sign or near zero means dead.'}]},
+{w:2,t:'Backtest traps',src:'l5',beats:[
+ {k:'code',q:'Bug hunt: which line makes this backtest cheat?',lines:['signal = (df.Close > df.Close.rolling(50).mean()).astype(int)','position = signal   # trade on the same bar','pnl = position * df.Close.pct_change()','equity = (1 + pnl).cumprod()'],bad:1,why:"The signal uses today's close, then earns today's return. Use position = signal.shift(1) to act on the next bar."},
+ {k:'tf',l:['Bias / trap','Fine'],items:[["Testing only stocks that still exist today",0],["Entering on the next bar's open",1],["Ignoring commissions and slippage",0],["Keeping the best of 300 parameter sets",0],["Out-of-sample data locked away",1],["Judging a strategy on 30 trades",0]],why:'Survivorship, costs, multiple testing and tiny samples all fake edges.'},
+ {k:'quiz',q:'For a brand-new finding, academics suggest a t-stat hurdle of about…',o:['3','1','0.5','10'],a:0,why:'Harvey, Liu and Zhu argue for about 3, not the old 2.'},
+ {k:'quiz',q:'Your parameter heatmap shows one bright cell surrounded by losers. That means…',o:['Likely overfit: real effects form broad plateaus','You found the perfect setting','Trade it with double size','Your data is perfect'],a:0,why:'Look for hills, not spikes.'}]},
+{w:2,t:'Risk and sizing',src:'l6',beats:[
+ {k:'slider',q:'You lose 50% of your account. What gain gets you back to even?',min:0,max:300,step:5,start:50,a:100,tol:5,u:'%',why:'Half of half: you need to double what is left.'},
+ {k:'sizer'},
+ {k:'quiz',q:'How do most professionals use the Kelly formula?',o:['Half-Kelly or less','Double Kelly','Full Kelly every time','All-in on every trade'],a:0,why:'Full Kelly is brutal on drawdowns, and edge estimates are noisy.'},
+ {k:'quiz',q:'Judge a strategy mainly by…',o:['Sharpe ratio and max drawdown','Its best month','The number of indicators','Its win rate alone'],a:0,why:'Return per unit of risk, and how deep the hole gets.'}]},
+{w:2,t:'Prop challenge engineering',src:'c5',beats:[
+ {k:'story',m:"Here's a smarter way to see a prop account: a structured product. Your loss is capped at the fee, while payouts are open-ended. That's a convex payoff. Monte Carlo simulation shows how risk per trade changes your odds."},
+ {k:'slider',q:'Zero edge, fixed $2,000 loss limit, $3,000 target. Chance to hit the target first?',min:0,max:100,step:1,start:70,a:40,tol:5,u:'%',why:'2,000 ÷ (2,000 + 3,000) = 40%, before costs. Costs and trailing limits push it lower.'},
+ {k:'quiz',q:"Topstep's own disclosure: what % of Combines started in 2025 were passed?",o:['16.8%','93%','50%','2%'],a:0,why:"16.8%. Claims of 93% pass rates are one creator's model, not verified."},
+ {k:'quiz',q:'Raising risk per trade when you have zero edge…',o:['Turns passing into a coin flip; the funded account dies the same way','Creates an edge','Guarantees payouts','Lowers the fees'],a:0,why:'Variance can pass a test. It cannot pay you over time.'}]},
+{w:2,t:'Final boss: ship it',src:'c6',boss:true,beats:[
+ {k:'story',m:"Final boss. Faster clock, faster music. Prove you can take an idea from hypothesis to live trading without fooling yourself. Ready?",btn:'Bring it'},
+ {k:'order',q:'Ship a strategy, in order:',items:['Hypothesis with a counterparty','In-sample backtest with costs','Robustness and scorecard','Open the vault once','Paper trade','Go live small, then scale'],why:'Every step is a chance to kill a bad idea cheaply.'},
+ {k:'quiz',q:'4 strategies, each Sharpe 0.6, correlation 0.2. Combined Sharpe is about…',o:['0.95','0.6','2.4','0.15'],a:0,why:'Uncorrelated edges stack: 0.6 × √(4 ÷ 1.6) ≈ 0.95.'},
+ {k:'quiz',q:'Free Yahoo data: 5-minute bars go back about…',o:['60 days','10 years','5 years','1 week'],a:0,why:'Daily goes back decades; 1-hour about 2 years; 5-minute about 60 days.'},
+ {k:'quiz',q:'When should kill rules be set?',o:['Before going live','During a drawdown','Never','After the account is blown'],a:0,why:'Decisions made under stress rarely go well.'},
+ {k:'quiz',q:'Best first coding project?',o:['Replicate a published anomaly end to end','Build a high-frequency bot','Copy a signal group','Buy an indicator pack'],a:0,why:'You learn the whole pipeline on a known result.'},
+ {k:'code',q:'Last bug: which line lets this research peek at the vault?',lines:['split = int(len(df) * 0.7)','train = df.iloc[:split]','best = max(grid, key=lambda p: sharpe(backtest(df, p)))','oos = backtest(df.iloc[split:], best)'],bad:2,why:'The parameter search runs on the FULL data (df), including the vault. It must use train only.'}]}
+];
+
+/* ---------- init ---------- */
+(function initQuest(){
+  renderMap();
+  $q('qMap').addEventListener('click',e=>{const n=e.target.closest('.node');if(n){SFX.click();startLevel(+n.dataset.lv)}});
+  $q('qSound').onclick=()=>{P.sound=!P.sound;qsave();if(!P.sound)musicOff();renderMap();SFX.click()};
+  $q('qAll').onclick=()=>{P.all=!P.all;qsave();renderMap()};
+  let armed=false;$q('qReset').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to erase progress';setTimeout(()=>{armed=false;renderMap()},3000);return}P={xp:0,done:{},stars:{},badges:[],streak:0,last:'',sound:P.sound,all:false};qsave();armed=false;renderMap();qtoast('Progress reset')};
+  $q('gX').onclick=quit;
+  $q('gSnd').onclick=()=>{P.sound=!P.sound;qsave();$q('gSnd').textContent=P.sound?'Sound on':'Sound off';if(P.sound){musicOn()}else musicOff()};
+  document.addEventListener('keydown',e=>{if(!$q('gov').classList.contains('on'))return;if(e.key==='Escape'){quit();return}if(S&&S.key)S.key(e)});
+  const C=['#e0115f','#2a6bff','#ffd23f','#7fe3ff'];$q('gBg').innerHTML=Array.from({length:18},(_,i)=>`<i style="left:${i*5.6+Math.random()*3}%;height:${30+Math.random()*90}px;background:${C[i%4]};animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s"></i>`).join('');
+  // "Play this level" buttons inside the text lessons and course modules
+  LV.forEach((l,i)=>{const d=document.querySelector(`details[data-k="${l.src}"] .body`);if(!d)return;const b=document.createElement('button');b.className='playlv';b.textContent=`Play this as level ${i+1}`;b.onclick=()=>startLevel(i,true);d.prepend(b)});
+  const h=document.querySelector('#reality .lede');if(h){const b=document.createElement('button');b.className='playlv';b.style.marginTop='10px';b.textContent='Play "Influencer or evidence?" (level 4)';b.onclick=()=>startLevel(3,true);h.after(b)}
+})();
+
 }
 </script>
 </body>
